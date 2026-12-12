@@ -17,7 +17,7 @@ export function FaqList({ items, className }: { items: { id: string; question: s
   return (
     <div className={cn("divide-y divide-line border-y border-line", className)}>
       {items.map((f) => (
-        <details key={f.id} className="group">
+        <details key={f.id} className="faq-item group">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-left font-display text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {f.question}
             <ChevronDown className="mt-1 size-5 shrink-0 text-peacock transition-transform group-open:rotate-180" aria-hidden />

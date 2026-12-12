@@ -29,7 +29,7 @@ export const CLINIC = {
     { day: "Monday – Saturday", time: "9:30 AM – 1:30 PM, 4:30 PM – 8:30 PM" },
     { day: "Sunday", time: "10:00 AM – 1:00 PM" },
   ],
-  heroTitle: "Painless root canals and implants, done right in Hosur",
+  heroTitle: "Painless root canals and implants, *done right* in Hosur",
   heroSubtitle:
     "Specialist endodontists and implant surgeons under one roof, with 3D scans, gentle anaesthesia and a written estimate before we begin. Most root canals finish in a single sitting.",
   heroImageUrl: img("1606811841689-23dfddce3e95", 1600),

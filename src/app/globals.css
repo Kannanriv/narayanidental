@@ -10,6 +10,7 @@
 @theme {
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-instrument), ui-serif, Georgia, serif; /* italic accent words only */
 
   /* Core palette (contrast checked: all text pairs ≥4.5:1, icons ≥3:1) */
   --color-ink: #1c2740; /* deep logo navy: headings, dark sections */
@@ -94,6 +95,24 @@
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
 
+/* Reveal on scroll: hidden only after client code marks a block "pending" (see components/site/home/reveal.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) var(--reveal-delay, 0ms),
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) var(--reveal-delay, 0ms);
+  }
+  [data-reveal="pending"] { opacity: 0; transform: translateY(12px); }
+}
+
+/* Sticky site header gains a soft shadow once the page scrolls (components/site/header-scroll.tsx). */
+html[data-scrolled] .site-header { box-shadow: var(--shadow-soft); }
+
+@keyframes heroZoom {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -106,4 +125,15 @@
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
+}
+
+/* FAQ answers open with a smooth height change where the browser supports it; elsewhere they simply open. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
 }

@@ -156,7 +156,7 @@ export default async function SettingsPage() {
 
           <Section id="homepage" title="Home page" description="The first thing patients read. Keep the headline short and specific.">
             <ActionForm action={saveSettingsAction.bind(null, "homepage")} className="space-y-4">
-              <FormField name="heroTitle" label="Headline" required>
+              <FormField name="heroTitle" label="Headline" hint="Wrap one word in *asterisks* to show it in the italic accent." required>
                 <Input name="heroTitle" defaultValue={s.heroTitle} maxLength={140} required />
               </FormField>
               <FormField name="heroSubtitle" label="Supporting line">
