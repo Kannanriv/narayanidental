@@ -30,8 +30,6 @@ export function VisitTimeline() {
     return () => io.disconnect();
   }, []);
 
-  const progress = VISIT_STEPS.length > 1 ? Math.max(0, reached - 1) / (VISIT_STEPS.length - 1) : 1;
-
   return (
     <section aria-labelledby="visit-heading" className="bg-mist-2 py-16 sm:py-24">
       <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -43,13 +41,6 @@ export function VisitTimeline() {
         </div>
 
         <ol className="relative">
-          {/* Track and fill */}
-          <span aria-hidden className="absolute bottom-6 left-[1.375rem] top-6 w-px bg-line" />
-          <span
-            aria-hidden
-            className="absolute left-[1.375rem] top-6 w-px origin-top bg-peacock transition-transform duration-700 ease-out"
-            style={{ bottom: "1.5rem", transform: `scaleY(${progress})` }}
-          />
           {VISIT_STEPS.map((s, i) => {
             const on = i < reached;
             return (
@@ -61,6 +52,11 @@ export function VisitTimeline() {
                 data-step={i}
                 className="relative grid grid-cols-[2.75rem_1fr] gap-5 pb-10 last:pb-0"
               >
+                {i < VISIT_STEPS.length - 1 && (
+                  <span aria-hidden className="absolute bottom-0 left-[1.375rem] top-11 w-px bg-line">
+                    <span className={cn("block h-full w-full origin-top bg-peacock transition-transform duration-700 ease-out", i + 1 < reached ? "scale-y-100" : "scale-y-0")} />
+                  </span>
+                )}
                 <span
                   className={cn(
                     "relative z-10 grid size-11 place-items-center rounded-[999px_999px_0.7rem_0.7rem] font-display text-lg font-semibold tabular transition-colors duration-500",

@@ -41,7 +41,7 @@ function Region({ id, label, selected, onSelect, interactive = true, children }:
       onKeyDown={onKey}
       className={cn(
         "cursor-pointer outline-none transition-opacity duration-300 focus-visible:[&>*]:stroke-peacock focus-visible:[&>*]:stroke-[3]",
-        on ? "[&>*]:stroke-marigold-600 [&>*]:stroke-[3]" : "opacity-60 hover:opacity-90",
+        on ? "[&>*]:stroke-marigold-600 [&>*]:stroke-[3]" : "opacity-80 hover:opacity-100",
       )}
     >
       {children}
@@ -71,12 +71,12 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
           <div className="relative mx-auto max-w-[26rem] rounded-[2rem] border border-line bg-white p-6 shadow-soft sm:p-8">
             <svg viewBox="0 0 320 420" className="h-auto w-full" role="group" aria-label={mode === "natural" ? T.naturalLabel : T.implantLabel}>
               <Region id="bone" label={TOOTH_LAYERS[5].name} selected={selected} onSelect={setSelected} interactive={mode === "natural"}>
-                <path d={BONE} className="fill-mist stroke-line" strokeWidth={1.5} />
+                <path d={BONE} className="fill-mist-2 stroke-line" strokeWidth={1.5} />
               </Region>
               {mode === "natural" ? (
                 <>
                   <Region id="dentine" label={TOOTH_LAYERS[1].name} selected={selected} onSelect={setSelected}>
-                    <path d={TOOTH} className="fill-mist-2 stroke-ink/30" strokeWidth={1.5} />
+                    <path d={TOOTH} className="fill-mist stroke-ink/35" strokeWidth={1.5} />
                   </Region>
                   <Region id="enamel" label={TOOTH_LAYERS[0].name} selected={selected} onSelect={setSelected}>
                     <path d={`${CROWN_OUTER} ${CROWN_INNER}`} fillRule="evenodd" className="fill-white stroke-ink/30" strokeWidth={1.5} />
