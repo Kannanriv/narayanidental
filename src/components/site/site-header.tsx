@@ -5,6 +5,7 @@ import { contactLinks, getServicesByCategory, getSiteSettings, todaysHours } fro
 import { HeaderNav } from "./header-nav";
 import { MobileMenu } from "./mobile-menu";
 import { LogoMark } from "@/components/ui/logo";
+import { HeaderScroll } from "./header-scroll";
 import type { MenuGroup } from "./nav-data";
 
 export function Wordmark({ name, tone = "dark" }: { name: string; tone?: "dark" | "light" }) {
@@ -49,7 +50,8 @@ export async function SiteHeader() {
           </div>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-enamel/90 backdrop-blur-md supports-[backdrop-filter]:bg-enamel/80">
+      <HeaderScroll />
+      <header className="site-header sticky top-0 z-40 border-b border-line/80 bg-enamel/90 backdrop-blur-md transition-shadow duration-300 supports-[backdrop-filter]:bg-enamel/80">
         <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
           <Link href="/" className="shrink-0 rounded-lg" aria-label={`${settings.name}, home`}>
             <Wordmark name={settings.name} />

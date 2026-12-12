@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { COMPARISONS, CONCERNS, IMPLANT_PARTS, TOOTH_LAYERS, VISIT_STEPS, type Concern } from "@/components/site/home/guide-content";
 import { resolveConcern, splitAccent, toGuideService, type GuideService } from "@/components/site/home/guide";
+import { revealInitialState } from "@/components/site/home/reveal";
+
+describe("revealInitialState", () => {
+  it("only hides content when it can be revealed again: observer present, motion allowed, below the fold", () => {
+    expect(revealInitialState({ hasObserver: false, reducedMotion: false, inViewport: false })).toBe("shown");
+    expect(revealInitialState({ hasObserver: true, reducedMotion: true, inViewport: false })).toBe("shown");
+    expect(revealInitialState({ hasObserver: true, reducedMotion: false, inViewport: true })).toBe("shown");
+    expect(revealInitialState({ hasObserver: true, reducedMotion: false, inViewport: false })).toBe("pending");
+  });
+});
 
 /** Same matching rule as pickService in src/server/site/queries.ts (slug first, then name). */
 function pickStub<T extends { slug: string; name: string }>(services: T[], hints: string[]): T | null {
