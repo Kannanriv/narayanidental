@@ -51,10 +51,10 @@ export function AppointmentsChart({ data, todayLabel }: { data: ChartDay[]; toda
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -20 }} barCategoryGap="22%">
             <CartesianGrid vertical={false} stroke="#e7f0ee" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#dbe5e2" }} tick={{ fontSize: 11, fill: "#6b8189" }} interval={0} tickMargin={6} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#6b8189" }} width={44} />
-            <ReferenceLine x={todayLabel} stroke="#0f2a33" strokeDasharray="3 3" label={{ value: "Today", position: "top", fontSize: 10, fill: "#0f2a33" }} />
-            <Tooltip content={(p) => <Tip {...(p as TipProps)} />} cursor={{ fill: "rgb(15 42 51 / 0.04)" }} />
+            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#dde2eb" }} tick={{ fontSize: 11, fill: "#6b7489" }} interval={0} tickMargin={6} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#6b7489" }} width={44} />
+            <ReferenceLine x={todayLabel} stroke="#1c2740" strokeDasharray="3 3" label={{ value: "Today", position: "top", fontSize: 10, fill: "#1c2740" }} />
+            <Tooltip content={(p) => <Tip {...(p as TipProps)} />} cursor={{ fill: "rgb(28 39 64 / 0.04)" }} />
             {SERIES.map((s, i) => (
               <Bar
                 key={s.key}

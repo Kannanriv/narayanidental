@@ -31,7 +31,7 @@ export function RevenueByDayChart({ data, unitLabel }: { data: { day: string; ne
           <XAxis dataKey="day" tickFormatter={(d: string) => dayLabel(d)} tick={tick} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} label={axisLabel("Date (IST)")} />
           <YAxis tickFormatter={(v: number) => formatValue(v, "inr", true)} tick={tick} tickLine={false} axisLine={false} width={64} label={axisLabel("Received (₹)", -90)} />
           <Tooltip
-            cursor={{ fill: "rgb(14 94 111 / 0.06)" }}
+            cursor={{ fill: "rgb(45 62 97 / 0.06)" }}
             content={(p: TipProps) =>
               p.active && p.payload?.length ? (
                 <TipBox
@@ -84,9 +84,9 @@ export function RankedBarChart({
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 72, bottom: 16, left: 4 }} barCategoryGap={8}>
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" tickFormatter={(v: number) => formatValue(v, kind, true)} tick={tick} tickLine={false} axisLine={{ stroke: GRID }} label={axisLabel(valueLabel)} />
-          <YAxis type="category" dataKey="label" width={136} tick={{ ...tick, fill: "#3d5761" }} tickLine={false} axisLine={false} interval={0} />
+          <YAxis type="category" dataKey="label" width={136} tick={{ ...tick, fill: "#3d4862" }} tickLine={false} axisLine={false} interval={0} />
           <Tooltip
-            cursor={{ fill: "rgb(14 94 111 / 0.06)" }}
+            cursor={{ fill: "rgb(45 62 97 / 0.06)" }}
             content={(p: TipProps) =>
               p.active && p.payload?.length ? (
                 <TipBox
@@ -100,7 +100,7 @@ export function RankedBarChart({
             }
           />
           <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} maxBarSize={22}>
-            <LabelList dataKey="value" position="right" formatter={(v: unknown) => formatValue(Number(v), kind, kind === "inr")} style={{ fill: "#0f2a33", fontSize: 12, fontVariantNumeric: "tabular-nums" }} />
+            <LabelList dataKey="value" position="right" formatter={(v: unknown) => formatValue(Number(v), kind, kind === "inr")} style={{ fill: "#1c2740", fontSize: 12, fontVariantNumeric: "tabular-nums" }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -136,7 +136,7 @@ export function PatientFlowChart({ data, unit }: { data: { bucket: string; newPa
           <XAxis dataKey="bucket" tickFormatter={fmt} tick={tick} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={20} label={axisLabel(unit === "week" ? "Week (IST)" : "Date (IST)")} />
           <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} width={40} label={axisLabel("Patients", -90)} />
           <Tooltip
-            cursor={{ fill: "rgb(14 94 111 / 0.06)" }}
+            cursor={{ fill: "rgb(45 62 97 / 0.06)" }}
             content={(p: TipProps) =>
               p.active && p.payload?.length ? (
                 <TipBox

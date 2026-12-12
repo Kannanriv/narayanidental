@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   );
 
   return (
-    <div className="min-h-dvh bg-[#f5f8f7] lg:flex">
+    <div className="min-h-dvh bg-[#f5f7fa] lg:flex">
       <Sidebar groups={groups} clinicName="Narayani Dental" footer={footer} />
       <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         {children}

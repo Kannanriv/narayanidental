@@ -49,7 +49,7 @@ export function StaffForm({ user, isSelf }: { user?: (User & { doctor: Doctor | 
           </FormField>
           <div className="grid grid-cols-[1fr_6rem] gap-4">
             <FormField name="color" label="Calendar colour">
-              <Input name="color" type="color" defaultValue={d?.color ?? "#0f766e"} className="h-11 cursor-pointer p-1.5" />
+              <Input name="color" type="color" defaultValue={d?.color ?? "#2d3e61"} className="h-11 cursor-pointer p-1.5" />
             </FormField>
             <FormField name="order" label="Order" hint="On website.">
               <Input name="order" type="number" min={0} max={999} defaultValue={d?.order ?? 0} />

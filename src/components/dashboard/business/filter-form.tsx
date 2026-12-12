@@ -34,7 +34,7 @@ export function FilterForm({ action, children, className, clearHref }: { action:
 }
 
 const small =
-  "h-9 rounded-full border border-line bg-white px-3.5 text-sm text-ink shadow-[0_1px_0_rgb(15_42_51/0.03)] focus:border-peacock focus:outline-none focus:ring-3 focus:ring-peacock/15";
+  "h-9 rounded-full border border-line bg-white px-3.5 text-sm text-ink shadow-[0_1px_0_rgb(28_39_64/0.03)] focus:border-peacock focus:outline-none focus:ring-3 focus:ring-peacock/15";
 
 export function SearchBox({ name = "q", defaultValue, placeholder, label }: { name?: string; defaultValue?: string; placeholder: string; label: string }) {
   return (

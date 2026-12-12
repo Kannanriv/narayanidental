@@ -51,7 +51,7 @@ export function FilterTabs({
 /** Sticky toolbar for list filters. */
 export function FilterBar({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("sticky top-0 z-20 -mx-4 mb-4 border-b border-line/70 bg-[#f5f8f7]/92 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10", className)}>
+    <div className={cn("sticky top-0 z-20 -mx-4 mb-4 border-b border-line/70 bg-[#f5f7fa]/92 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10", className)}>
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">{children}</div>
     </div>
   );

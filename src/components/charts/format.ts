@@ -26,6 +26,6 @@ export const dayLabel = (s: string, long = false) => (long ? dowFmt : dayFmt).fo
  * with it also ships labels and a table view.
  */
 export const SERIES = ["#00849c", "#d38b22", "#7c5cc4", "#c2410c", "#3b82f6", "#4d8a1a"] as const;
-export const PRIMARY = "#0e5e6f"; // peacock, single-series marks
-export const GRID = "#e4ece9";
-export const AXIS_TEXT = "#6b8189";
+export const PRIMARY = "#2d3e61"; // peacock, single-series marks
+export const GRID = "#e3e8f0";
+export const AXIS_TEXT = "#6b7489";

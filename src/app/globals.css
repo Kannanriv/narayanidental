@@ -1,26 +1,30 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   Narayani Dental — "Peacock & Marigold" design tokens
+   Narayani Dental design tokens, taken from the clinic logo
+   (public/brand/logo-full.png): navy lettering and tooth, slate-blue
+   tooth half, copper-orange hand. Token names are historical
+   ("peacock" = brand navy, "marigold" = hand orange) so every
+   component keeps working; the values are what matter.
    ───────────────────────────────────────────────────────────── */
 @theme {
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
-  /* Core palette */
-  --color-ink: #0f2a33; /* headings, dark sections */
-  --color-ink-soft: #3d5761; /* body text */
-  --color-muted: #566a72; /* secondary text — ≥4.5:1 on white, enamel and mist */
-  --color-peacock: #0e5e6f; /* primary */
-  --color-peacock-600: #0b4f5e;
-  --color-peacock-700: #083f4b;
-  --color-lagoon: #2f8f8a; /* secondary */
-  --color-marigold: #e9a23b; /* accent: booking CTA, stars */
-  --color-marigold-600: #d38b22;
-  --color-enamel: #fafbf8; /* page background */
-  --color-mist: #e7f0ee; /* tinted surfaces */
-  --color-mist-2: #f1f6f4;
-  --color-line: #dbe5e2; /* borders */
+  /* Core palette (contrast checked: all text pairs ≥4.5:1, icons ≥3:1) */
+  --color-ink: #1c2740; /* deep logo navy: headings, dark sections */
+  --color-ink-soft: #3d4862; /* body text */
+  --color-muted: #5b6479; /* secondary text — ≥4.5:1 on white, enamel and mist */
+  --color-peacock: #2d3e61; /* primary = logo navy */
+  --color-peacock-600: #253452;
+  --color-peacock-700: #1d2a44;
+  --color-lagoon: #5e6b8c; /* secondary = logo slate blue */
+  --color-marigold: #e0884a; /* accent = logo hand orange: booking CTA, stars */
+  --color-marigold-600: #d47d3f;
+  --color-enamel: #fbfaf7; /* page background, warm white */
+  --color-mist: #e9edf4; /* navy-tinted surfaces */
+  --color-mist-2: #f3f5f9;
+  --color-line: #dde2eb; /* borders */
   --color-danger: #b42318;
   --color-success: #12715b;
   --color-warning: #a15c07;
@@ -28,8 +32,8 @@
   --radius-card: 1rem;
   --radius-arch: 999px 999px 1.5rem 1.5rem; /* the signature arch */
 
-  --shadow-soft: 0 1px 2px rgb(15 42 51 / 0.04), 0 8px 24px -12px rgb(15 42 51 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(15 42 51 / 0.05), 0 24px 48px -24px rgb(15 42 51 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(28 39 64 / 0.04), 0 8px 24px -12px rgb(28 39 64 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(28 39 64 / 0.05), 0 24px 48px -24px rgb(28 39 64 / 0.28);
 
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
   --animate-fade: fade 0.6s ease-out both;

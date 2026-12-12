@@ -111,10 +111,10 @@ export function weekDates(dateStr: string): string[] {
 }
 
 /** Readable text colour on top of a doctor's hex colour. */
-export function readableOn(hex: string): "#ffffff" | "#0f2a33" {
+export function readableOn(hex: string): "#ffffff" | "#1c2740" {
   const h = hex.replace("#", "");
   if (!/^[0-9a-f]{6}$/i.test(h)) return "#ffffff";
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.4 ? "#0f2a33" : "#ffffff";
+  return lum > 0.4 ? "#1c2740" : "#ffffff";
 }

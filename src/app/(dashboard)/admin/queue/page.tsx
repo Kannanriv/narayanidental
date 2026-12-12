@@ -19,7 +19,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
 
   if (tv)
     return (
-      <div className="-mx-4 -my-6 min-h-dvh bg-[#f5f8f7] px-6 py-6 sm:-mx-6 lg:-mx-10 lg:-my-8 lg:px-10">
+      <div className="-mx-4 -my-6 min-h-dvh bg-[#f5f7fa] px-6 py-6 sm:-mx-6 lg:-mx-10 lg:-my-8 lg:px-10">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             <h1 className="text-4xl font-semibold">Now serving</h1>

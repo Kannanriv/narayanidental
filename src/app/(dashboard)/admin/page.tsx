@@ -162,7 +162,7 @@ async function TodaySchedule() {
           {rows.map((a, i) => (
             <li key={a.id} className={cn("flex items-center gap-3 px-5 py-2.5", i === nextIdx && "bg-mist-2/70")}>
               <span className={cn("w-[4.5rem] shrink-0 text-sm tabular", i === nextIdx ? "font-semibold text-ink" : "text-ink-soft")}>{formatTime(a.startAt)}</span>
-              <span aria-hidden className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: a.doctor?.color ?? "#dbe5e2" }} />
+              <span aria-hidden className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: a.doctor?.color ?? "#dde2eb" }} />
               <Link href={`/admin/appointments/${a.id}`} className="min-w-0 flex-1 group">
                 <span className={cn("block truncate text-sm font-medium text-ink group-hover:text-peacock", a.status === "NO_SHOW" && "line-through")}>
                   {fullName(a.patient)}

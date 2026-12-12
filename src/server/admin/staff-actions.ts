@@ -64,7 +64,7 @@ export async function saveStaffAction(_prev: ActionState, form: FormData): Promi
       bio: str(form, "bio"),
       registrationNo: str(form, "registrationNo"),
       consultationFee: str(form, "consultationFee") || "0",
-      color: str(form, "color") || "#0f766e",
+      color: str(form, "color") || "#2d3e61",
       order: str(form, "order") || "0",
     });
     if (!d.success) return invalid(d.error);

@@ -50,7 +50,7 @@ export function toCalItem(a: Row): CalItem {
     service: a.service?.name ?? "Consultation",
     doctorId: a.doctor?.id ?? null,
     doctor: a.doctor ? doctorLabel(a.doctor) : null,
-    color: a.doctor?.color ?? "#6b8189",
+    color: a.doctor?.color ?? "#6b7489",
     chairId: a.chair?.id ?? null,
     chair: a.chair?.name ?? null,
     status: a.status,

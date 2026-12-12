@@ -25,6 +25,6 @@ export function calendarHref(p: CalendarParams, overrides: Partial<CalendarParam
 
 /** Hex colour with alpha suffix; falls back to peacock for unexpected input. */
 export function tint(hex: string | null | undefined, alpha: string) {
-  const h = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#0e5e6f";
+  const h = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#2d3e61";
   return `${h}${alpha}`;
 }

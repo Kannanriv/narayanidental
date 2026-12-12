@@ -85,7 +85,7 @@ describe("week helpers and colours", () => {
 
   it("picks readable text on doctor colours", () => {
     expect(readableOn("#0f766e")).toBe("#ffffff");
-    expect(readableOn("#fde68a")).toBe("#0f2a33");
+    expect(readableOn("#fde68a")).toBe("#1c2740");
     expect(readableOn("bad")).toBe("#ffffff");
   });
 

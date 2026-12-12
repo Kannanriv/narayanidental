@@ -25,7 +25,7 @@ const ROW_PX = ROW_MINUTES * PX_PER_MIN;
 const HOUR_PX = 60 * PX_PER_MIN;
 
 const gridLines = {
-  backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_PX - 1}px, #dbe5e2 ${HOUR_PX - 1}px, #dbe5e2 ${HOUR_PX}px), repeating-linear-gradient(to bottom, transparent 0, transparent ${ROW_PX - 1}px, #eef3f1 ${ROW_PX - 1}px, #eef3f1 ${ROW_PX}px)`,
+  backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_PX - 1}px, #dde2eb ${HOUR_PX - 1}px, #dde2eb ${HOUR_PX}px), repeating-linear-gradient(to bottom, transparent 0, transparent ${ROW_PX - 1}px, #eef1f6 ${ROW_PX - 1}px, #eef1f6 ${ROW_PX}px)`,
 };
 
 /** Shaded ranges outside the doctor's working windows. */
@@ -135,7 +135,7 @@ function Block({ item, top, height, lane, lanes }: { item: CalItem; top: number;
       aria-label={label}
       title={label}
       className={cn(
-        "group absolute z-10 overflow-hidden rounded-md border-l-[3px] px-2 text-left text-xs leading-tight shadow-[0_1px_0_rgb(15_42_51/0.06)] transition-[box-shadow,transform] hover:z-20 hover:shadow-soft focus-visible:z-20",
+        "group absolute z-10 overflow-hidden rounded-md border-l-[3px] px-2 text-left text-xs leading-tight shadow-[0_1px_0_rgb(28_39_64/0.06)] transition-[box-shadow,transform] hover:z-20 hover:shadow-soft focus-visible:z-20",
         compact ? "flex items-center gap-1.5 py-0" : "py-1.5",
         s === "REQUESTED" && "border border-l-[3px] border-dashed border-marigold-600/70",
         s === "CHECKED_IN" && "ring-2 ring-sky-400/70 ring-inset",

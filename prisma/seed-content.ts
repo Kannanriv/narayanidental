@@ -86,7 +86,7 @@ export const DOCTORS: Array<{
     photo: "1614608682850-e0d6ed316d47",
     registrationNo: "TNDC-10482",
     consultationFee: 500,
-    color: "#0e5e6f",
+    color: "#2d3e61",
     order: 0,
   },
   {

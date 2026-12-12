@@ -37,7 +37,7 @@ const WIDTH: Record<ReturnType<typeof toothKind>, number> = { molar: 46, premola
 /** One tooth glyph. Drawn crown-up (lower arch); the upper arch is mirrored vertically. */
 function ToothGlyph({ tooth, condition, upper }: { tooth: number; condition: ToothCondition | null; upper: boolean }) {
   const kind = toothKind(tooth);
-  const st = condition ? CONDITION_STYLE[condition] : { fill: "#ffffff", stroke: "#b9cbc7" };
+  const st = condition ? CONDITION_STYLE[condition] : { fill: "#ffffff", stroke: "#bfc8d8" };
   const twoRoots = kind === "molar";
   const missing = condition === "Missing";
   const crown = "M5 22 Q5 5 20 5 Q35 5 35 22 L33 34 Q20 38 7 34 Z"; // arch-topped crown
@@ -51,7 +51,7 @@ function ToothGlyph({ tooth, condition, upper }: { tooth: number; condition: Too
         </pattern>
       </defs>
       <g transform={upper ? "matrix(1 0 0 -1 0 70)" : undefined}>
-        <path d={roots} fill={missing ? "none" : condition === "Implant" ? "#e7efed" : "#fbfcfb"} stroke={st.stroke} strokeWidth="1.4" strokeDasharray={missing ? "3 3" : undefined} />
+        <path d={roots} fill={missing ? "none" : condition === "Implant" ? "#e8ecf3" : "#fbfcfd"} stroke={st.stroke} strokeWidth="1.4" strokeDasharray={missing ? "3 3" : undefined} />
         {condition === "RCT" && <path d={twoRoots ? "M13 36 L13 60 M27 36 L27 60" : "M20 36 L20 62"} stroke={st.stroke} strokeWidth="2.6" strokeLinecap="round" />}
         {condition === "Implant" && (
           <g stroke={st.stroke} strokeWidth="1.6">
