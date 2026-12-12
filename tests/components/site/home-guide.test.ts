@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPARISONS, CONCERNS, IMPLANT_PARTS, TOOTH_LAYERS, VISIT_STEPS, type Concern } from "@/components/site/home/guide-content";
+import { COMPARISONS, CONCERNS, GUIDE_COPY, IMPLANT_PARTS, TOOTH_LAYERS, VISIT_STEPS, type Concern } from "@/components/site/home/guide-content";
 import { resolveConcern, splitAccent, toGuideService, type GuideService } from "@/components/site/home/guide";
 import { revealInitialState } from "@/components/site/home/reveal";
 import { proofItems } from "@/components/site/home/proof";
@@ -118,7 +118,7 @@ describe("guide content", () => {
   });
 
   it("never mentions money, offers or finance", () => {
-    const all = JSON.stringify({ CONCERNS, TOOTH_LAYERS, IMPLANT_PARTS, COMPARISONS, VISIT_STEPS });
+    const all = JSON.stringify({ CONCERNS, TOOTH_LAYERS, IMPLANT_PARTS, COMPARISONS, VISIT_STEPS, GUIDE_COPY });
     expect(all).not.toMatch(/₹|\brs\.?\s?\d|rupee|\bfree\b|\bemi\b|discount|offer/i);
   });
 });

@@ -12,6 +12,32 @@
 
 export const GUIDE_CTA = "Talk to a specialist";
 
+/** Headings and labels around the three interactive sections. Wrap a word in *asterisks* for the italic accent. */
+export const GUIDE_COPY = {
+  estimateNote: "Every plan comes with a written estimate before treatment.",
+  symptoms: {
+    heading: "What brings you *in?*",
+    intro: "Choose what you're feeling. We'll explain what's usually going on, your options and what treatment is really like.",
+    happeningLabel: "What's usually happening",
+    optionsLabel: "Your options",
+    perSitting: "per sitting",
+    sittingsLabel: "How many sittings?",
+    hurtsLabel: "Does it hurt?",
+  },
+  tooth: {
+    heading: "Inside your *tooth*",
+    intro: "Tap any part to see what it does, and what happens when something goes wrong there.",
+    naturalLabel: "Natural tooth",
+    implantLabel: "Implant",
+    partsLabel: "Parts of the tooth",
+  },
+  compare: {
+    heading: "Compare your *options*",
+    intro: "Honest trade-offs, side by side. Your specialist will recommend what suits your mouth.",
+    footer: "No two mouths are the same. Your specialist recommends what suits you, with a written estimate.",
+  },
+} as const;
+
 export type Concern = {
   id: "pain" | "missing" | "crooked" | "checkup";
   /** Short tab label. */
