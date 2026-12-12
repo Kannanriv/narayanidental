@@ -137,7 +137,7 @@ export const getServiceBySlug = cache((slug: string) =>
 );
 
 /** Find a service whose slug or name matches any of the hints (used for the home "what brings you in" chooser). */
-export function pickService(services: WebsiteService[], hints: string[]) {
+export function pickService<T extends { slug: string; name: string }>(services: T[], hints: string[]): T | null {
   const lower = hints.map((h) => h.toLowerCase());
   return (
     services.find((s) => lower.some((h) => s.slug.includes(h))) ?? services.find((s) => lower.some((h) => s.name.toLowerCase().includes(h))) ?? null
