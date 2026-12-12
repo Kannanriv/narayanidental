@@ -13,7 +13,7 @@ import { Reveal } from "./reveal";
 export function RctSpotlight({ service }: { service: WebsiteService }) {
   const steps = service.procedureSteps.slice(0, 6);
   return (
-    <section aria-labelledby="rct-heading" className="relative bg-ink py-16 text-white sm:py-28">
+    <section aria-labelledby="rct-heading" className="relative overflow-x-clip bg-ink py-16 text-white sm:py-28">
       <ArchLines className="pointer-events-none absolute -left-32 bottom-0 h-full text-white/[0.05]" />
       <div className="container-page relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
