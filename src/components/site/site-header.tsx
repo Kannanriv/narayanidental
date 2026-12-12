@@ -4,14 +4,14 @@ import { buttonClass } from "@/components/ui/button";
 import { contactLinks, getServicesByCategory, getSiteSettings, todaysHours } from "@/server/site/queries";
 import { HeaderNav } from "./header-nav";
 import { MobileMenu } from "./mobile-menu";
+import { LogoMark } from "@/components/ui/logo";
 import type { MenuGroup } from "./nav-data";
-import { ArchMark } from "./section";
 
 export function Wordmark({ name, tone = "dark" }: { name: string; tone?: "dark" | "light" }) {
   const [first, ...rest] = name.replace(/\s+clinic$/i, "").split(" ");
   return (
     <span className="inline-flex items-center gap-2.5">
-      <ArchMark className={tone === "dark" ? "h-8 w-7 text-peacock" : "h-8 w-7 text-white"} />
+      {tone === "dark" ? <LogoMark size={46} priority /> : <LogoMark size={44} tile />}
       <span className="flex flex-col leading-none">
         <span className={`font-display text-[1.35rem] font-semibold tracking-tight ${tone === "dark" ? "text-ink" : "text-white"}`}>{first}</span>
         <span className={`mt-0.5 text-[0.7rem] font-medium ${tone === "dark" ? "text-muted" : "text-white/70"}`}>{rest.join(" ") || "Dental"} Clinic, Hosur</span>

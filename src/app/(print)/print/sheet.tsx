@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArchMark } from "@/components/portal/brand";
+import { LogoMark } from "@/components/ui/logo";
 import type { ClinicSettingsData } from "@/server/settings";
 import { fullAddress } from "@/server/settings";
 import { PrintButton } from "./print-button";
@@ -15,7 +15,7 @@ export function Sheet({ settings, docTitle, docMeta, children, footerNote }: { s
       <article className="mx-auto flex min-h-[297mm] max-w-[210mm] flex-col bg-white px-[14mm] py-[12mm] text-[10.5pt] leading-snug text-ink shadow-lift print:min-h-0 print:max-w-none print:p-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b-2 border-peacock pb-4">
           <div className="flex items-start gap-3">
-            <ArchMark className="mt-0.5 h-11 w-10" />
+            <LogoMark size={64} priority />
             <div>
               <p className="font-display text-[17pt] leading-tight font-semibold text-peacock">{settings.name}</p>
               <p className="text-[9.5pt] text-ink-soft">{settings.tagline}</p>

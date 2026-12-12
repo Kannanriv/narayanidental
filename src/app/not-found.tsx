@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
-import { ArchLines, ArchMark } from "@/components/site/section";
+import { ArchLines } from "@/components/site/section";
+import { LogoMark } from "@/components/ui/logo";
 
 export default function NotFound() {
   return (
@@ -8,7 +9,7 @@ export default function NotFound() {
       <ArchLines className="pointer-events-none absolute -right-24 bottom-0 h-[90%] text-peacock/10" />
       <div className="container-page relative py-16">
         <Link href="/" className="inline-flex items-center gap-2 font-display text-lg font-semibold text-ink">
-          <ArchMark className="h-7 w-6 text-peacock" />
+          <LogoMark size={40} />
           Narayani Dental Clinic
         </Link>
         <p className="mt-16 font-display text-7xl font-semibold text-peacock/25 tabular sm:text-8xl" aria-hidden>

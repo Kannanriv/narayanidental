@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MapPin, ShieldCheck } from "lucide-react";
-import { ArchMark } from "@/components/portal/brand";
+import { LogoMark } from "@/components/ui/logo";
 
 const PHOTO = "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1200&q=80&auto=format&fit=crop";
 
@@ -13,9 +13,7 @@ export function AuthShell({ children, address, aside }: { children: ReactNode; a
       <aside className="relative hidden overflow-hidden bg-peacock-700 text-white lg:flex lg:flex-col">
         <div className="flex items-center justify-between px-12 pt-10">
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
-            <span className="rounded-lg bg-white/95 p-1">
-              <ArchMark className="h-7 w-6" />
-            </span>
+            <LogoMark size={36} tile priority />
             <span className="font-display text-lg font-semibold tracking-tight">Narayani Dental</span>
           </Link>
         </div>
@@ -36,7 +34,7 @@ export function AuthShell({ children, address, aside }: { children: ReactNode; a
       <main id="main" className="flex flex-col bg-enamel">
         <div className="flex items-center justify-between px-5 pt-6 sm:px-8 lg:hidden">
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
-            <ArchMark />
+            <LogoMark size={38} />
             <span className="font-display text-[1.05rem] font-semibold tracking-tight text-ink">Narayani Dental</span>
           </Link>
         </div>

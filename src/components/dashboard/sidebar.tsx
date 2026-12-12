@@ -27,6 +27,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { LogoMark } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import type { NavGroup } from "./nav";
 
@@ -93,7 +94,7 @@ export function Sidebar({ groups, clinicName, footer }: { groups: NavGroup[]; cl
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 px-5 py-5">
-      <span className="grid size-9 place-items-center rounded-[999px_999px_10px_10px] bg-marigold font-display text-lg font-bold text-ink">N</span>
+      <LogoMark size={34} tile />
       <span className="leading-tight">
         <span className="block font-display text-[0.95rem] font-semibold text-white">{clinicName}</span>
         <span className="block text-xs text-white/50">Clinic console</span>
@@ -105,7 +106,8 @@ export function Sidebar({ groups, clinicName, footer }: { groups: NavGroup[]; cl
     <>
       {/* Mobile top bar */}
       <div className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
-        <Link href="/admin" className="font-display font-semibold text-ink">
+        <Link href="/admin" className="inline-flex items-center gap-2 font-display font-semibold text-ink">
+          <LogoMark size={32} />
           {clinicName}
         </Link>
         <button type="button" onClick={() => setOpen(true)} className="rounded-lg p-2 text-ink hover:bg-mist" aria-label="Open menu">

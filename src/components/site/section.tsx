@@ -69,13 +69,3 @@ export function ArchLines({ className }: { className?: string }) {
     </svg>
   );
 }
-
-/** The arch mark used in the wordmark. */
-export function ArchMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 36" aria-hidden className={className}>
-      <path d="M2 36V16C2 8.27 8.27 2 16 2s14 6.27 14 14v20h-7V16.5a7 7 0 1 0-14 0V36H2Z" fill="currentColor" />
-      <circle cx="16" cy="17" r="3" className="fill-marigold" />
-    </svg>
-  );
-}
