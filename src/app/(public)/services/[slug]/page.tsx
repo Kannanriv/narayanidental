@@ -8,7 +8,7 @@ import { CtaBand, FaqList, JsonLd, doctorPhoto } from "@/components/site/blocks"
 import { serviceFallbackImage } from "@/components/site/images";
 import { ReviewCard } from "@/components/site/reviews";
 import { ArchLines } from "@/components/site/section";
-import { Paragraphs, durationLabel, priceFromLabel } from "@/components/site/service-bits";
+import { Paragraphs, durationLabel } from "@/components/site/service-bits";
 import { ArchImage } from "@/components/site/site-image";
 import { VideoCard } from "@/components/site/video-card";
 import { siteUrl } from "@/server/settings";
@@ -22,10 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = await getServiceBySlug(slug);
   if (!s) return { title: "Treatment not found" };
-  const price = priceFromLabel(s.priceFrom);
   return {
     title: `${s.name} in Hosur`,
-    description: [s.tagline, price ? `Starting ${price}.` : null, "Written estimate before treatment."].filter(Boolean).join(" ").slice(0, 160),
+    description: [s.tagline, "Written estimate before treatment."].filter(Boolean).join(" ").slice(0, 160),
     alternates: { canonical: `/services/${s.slug}` },
     openGraph: { title: `${s.name} | Narayani Dental Clinic`, images: s.imageUrl ? [s.imageUrl] : undefined },
   };
@@ -37,7 +36,6 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
   const [settings, doctors, summary] = await Promise.all([getSiteSettings(), getDoctors(), getReviewSummary(service.id)]);
   const links = contactLinks(settings);
-  const price = priceFromLabel(service.priceFrom);
   const bookHref = `/book?service=${service.id}`;
   const description = service.description || service.tagline;
 
@@ -88,12 +86,10 @@ export default async function ServicePage({ params }: Props) {
             <h1 className="mt-4 text-4xl font-semibold leading-[1.03] sm:text-[3.5rem]">{service.name}</h1>
             {service.tagline && <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">{service.tagline}</p>}
             <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-              {price && (
-                <div>
-                  <dt className="text-sm text-muted">Starting price</dt>
-                  <dd className="font-display text-2xl font-semibold text-ink tabular">{price.replace("from ", "")}</dd>
-                </div>
-              )}
+              <div>
+                <dt className="text-sm text-muted">Your cost</dt>
+                <dd className="font-display text-2xl font-semibold text-ink">In writing, first</dd>
+              </div>
               <div>
                 <dt className="text-sm text-muted">Each sitting</dt>
                 <dd className="font-display text-2xl font-semibold text-ink">{durationLabel(service.durationMins)}</dd>
@@ -251,12 +247,10 @@ export default async function ServicePage({ params }: Props) {
           <div className="rounded-[1.25rem] border border-line bg-white p-6 shadow-soft lg:sticky lg:top-24">
             <p className="font-display text-xl font-semibold text-ink">{service.name}</p>
             <dl className="mt-4 space-y-3 text-sm">
-              {price && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Price</dt>
-                  <dd className="font-semibold text-ink tabular">{price}</dd>
-                </div>
-              )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Your cost</dt>
+                <dd className="text-right font-semibold text-ink">Written estimate before treatment</dd>
+              </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Each sitting</dt>
                 <dd className="flex items-center gap-1 font-semibold text-ink">

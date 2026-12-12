@@ -194,7 +194,7 @@ model Service {
   benefits       String[]
   procedureSteps String[]
   durationMins   Int                 @default(30)
-  priceFrom      Int                 @default(0) // INR, shown on website as "from"
+  priceFrom      Int                 @default(0) // INR, staff guide for estimates (not shown on the website)
   price          Int                 @default(0) // INR, default billing price
   gstPercent     Int                 @default(0)
   imageUrl       String?

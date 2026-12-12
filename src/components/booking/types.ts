@@ -4,7 +4,6 @@ export type WizardService = {
   category: string | null;
   tagline: string;
   durationMins: number;
-  priceFrom: number;
 };
 
 export type WizardDoctor = { id: string; name: string; specialization: string; photoUrl: string | null };

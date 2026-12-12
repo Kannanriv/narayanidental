@@ -6,15 +6,15 @@ import { EmptyState } from "@/components/ui/misc";
 import { CtaBand, FilterChips } from "@/components/site/blocks";
 import { serviceFallbackImage } from "@/components/site/images";
 import { PageIntro } from "@/components/site/section";
-import { durationLabel, priceFromLabel } from "@/components/site/service-bits";
+import { durationLabel } from "@/components/site/service-bits";
 import { ArchImage } from "@/components/site/site-image";
 import { getServicesByCategory, getSiteSettings } from "@/server/site/queries";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Treatments and prices",
-  description: "Root canal treatment, dental implants, braces and aligners, crowns, cleaning, whitening and children's dentistry in Hosur, with starting prices.",
+  title: "Dental treatments in Hosur",
+  description: "Root canal treatment, dental implants, braces and aligners, crowns, cleaning, whitening and children's dentistry in Hosur, with a clear written estimate before any treatment.",
   alternates: { canonical: "/services" },
 };
 
@@ -62,7 +62,6 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                 </h2>
                 <ul className="mt-6 divide-y divide-line border-y border-line">
                   {g.services.map((s) => {
-                    const price = priceFromLabel(s.priceFrom);
                     return (
                       <li key={s.id} className="grid grid-cols-[4.5rem_1fr] gap-4 py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:gap-6">
                         <ArchImage
@@ -79,7 +78,6 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                           </h3>
                           {s.tagline && <p className="mt-1 leading-relaxed text-ink-soft">{s.tagline}</p>}
                           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-                            {price && <span className="font-semibold text-ink tabular">{price}</span>}
                             <span className="inline-flex items-center gap-1">
                               <Clock3 className="size-3.5" aria-hidden />
                               {durationLabel(s.durationMins)} per sitting

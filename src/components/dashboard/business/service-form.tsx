@@ -46,7 +46,7 @@ export function ServiceForm({ service, categories }: { service?: Service | null;
         <FormField name="price" label="Price (₹)" hint="Default on invoices." required>
           <Input name="price" type="number" min={0} step={1} defaultValue={s?.price ?? 0} required />
         </FormField>
-        <FormField name="priceFrom" label="From price (₹)" hint="Shown on website.">
+        <FormField name="priceFrom" label="From price (₹)" hint="Staff guide for estimates. Not shown on the website.">
           <Input name="priceFrom" type="number" min={0} step={1} defaultValue={s?.priceFrom ?? 0} />
         </FormField>
         <FormField name="gstPercent" label="GST %">

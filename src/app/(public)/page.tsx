@@ -8,7 +8,7 @@ import { CtaBand, DoctorProfile, FaqList, JsonLd, LocationBlock } from "@/compon
 import { PHOTO, serviceFallbackImage, unsplash } from "@/components/site/images";
 import { RatingBreakdown, ReviewScroller, SOURCE_LABEL } from "@/components/site/reviews";
 import { ArchLines, SectionHeading } from "@/components/site/section";
-import { durationLabel, priceFromLabel } from "@/components/site/service-bits";
+import { durationLabel } from "@/components/site/service-bits";
 import { ArchImage } from "@/components/site/site-image";
 import { VideoCard, VideoPlayer } from "@/components/site/video-card";
 import { cn } from "@/lib/utils";
@@ -244,7 +244,6 @@ export default async function HomePage() {
                   <span className="min-w-0">
                     <span className="block font-display text-lg font-semibold text-ink group-hover:text-peacock">{s.name}</span>
                     {s.tagline && <span className="mt-0.5 block text-sm leading-relaxed text-ink-soft">{s.tagline}</span>}
-                    {priceFromLabel(s.priceFrom) && <span className="mt-1.5 block text-sm font-semibold text-ink tabular">{priceFromLabel(s.priceFrom)}</span>}
                   </span>
                 </Link>
               </li>
@@ -423,7 +422,6 @@ export default async function HomePage() {
 }
 
 function RctSpotlight({ service }: { service: WebsiteService }) {
-  const price = priceFromLabel(service.priceFrom);
   const steps = service.procedureSteps.slice(0, 4);
   return (
     <section aria-labelledby="rct-heading" className="relative overflow-hidden bg-ink py-16 text-white sm:py-24">
@@ -451,12 +449,10 @@ function RctSpotlight({ service }: { service: WebsiteService }) {
             </ol>
           )}
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/15 pt-6 text-sm text-white/70">
-            {price && (
-              <p>
-                <span className="block font-display text-2xl font-semibold text-white tabular">{price.replace("from ", "")}</span>
-                starting price per tooth
-              </p>
-            )}
+            <p>
+              <span className="block font-display text-2xl font-semibold text-white">In writing</span>
+              cost agreed before we start
+            </p>
             <p>
               <span className="block font-display text-2xl font-semibold text-white">{durationLabel(service.durationMins)}</span>
               typical sitting
@@ -477,7 +473,6 @@ function RctSpotlight({ service }: { service: WebsiteService }) {
 }
 
 function ImplantSpotlight({ service, video }: { service: WebsiteService; video: WebsiteVideo | null }) {
-  const price = priceFromLabel(service.priceFrom);
   return (
     <section aria-labelledby="implant-heading" className="py-16 sm:py-24">
       <div className="container-page grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
@@ -503,7 +498,7 @@ function ImplantSpotlight({ service, video }: { service: WebsiteService; video: 
             <Link href={`/services/${service.slug}`} className="font-semibold text-peacock underline underline-offset-4">
               Read about implants
             </Link>
-            {price && <span className="text-sm text-muted tabular">Implants {price}, estimate in writing</span>}
+            <span className="text-sm text-muted">Your plan and estimate in writing before you decide</span>
           </div>
         </div>
         <div className="relative">

@@ -1,9 +1,4 @@
-import { formatINR } from "@/lib/utils";
-
-/** "from ₹1,500" or null when the clinic hasn't published a price. */
-export function priceFromLabel(priceFrom: number) {
-  return priceFrom > 0 ? `from ${formatINR(priceFrom)}` : null;
-}
+// Prices are deliberately not shown on the public site: patients get a written estimate at consultation.
 
 /** "45 min" / "1 hr 30 min" */
 export function durationLabel(mins: number) {

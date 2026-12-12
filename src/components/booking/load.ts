@@ -18,7 +18,6 @@ export async function loadWizardData(): Promise<{ services: WizardService[]; doc
       category: s.category?.name ?? null,
       tagline: s.tagline,
       durationMins: s.durationMins,
-      priceFrom: s.priceFrom,
     })),
     doctors: doctors
       .filter((d) => d.showOnWebsite)

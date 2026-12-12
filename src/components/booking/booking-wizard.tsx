@@ -17,7 +17,7 @@ import {
   type DayAvailability,
   type SlotOption,
 } from "@/server/appointments/actions";
-import { cn, formatINR, normalizePhone } from "@/lib/utils";
+import { cn, normalizePhone } from "@/lib/utils";
 import { BookingConfirmed } from "./booking-confirmed";
 import { dateParts, type WizardClinic, type WizardDoctor, type WizardPatient, type WizardService } from "./types";
 
@@ -311,7 +311,6 @@ export function BookingWizard({
                             <span className="block font-semibold text-ink">{s.name}</span>
                             <span className="mt-0.5 block text-sm text-muted">
                               {s.durationMins} min
-                              {s.priceFrom > 0 && <>, from {formatINR(s.priceFrom)}</>}
                             </span>
                           </span>
                           <RadioDot checked={serviceId === s.id} />
@@ -682,9 +681,9 @@ export function BookingWizard({
               </SummaryRow>
             )}
           </dl>
-          {service && service.priceFrom > 0 && (
+          {service && (
             <p className="mt-3 rounded-xl bg-mist-2 px-3 py-2.5 text-sm text-ink-soft">
-              Treatment from <strong className="text-ink tabular">{formatINR(service.priceFrom)}</strong>. Your dentist confirms the cost in writing first.
+              Your dentist explains your options and gives you a <strong className="text-ink">written estimate</strong> before any treatment.
             </p>
           )}
           <p className="mt-4 text-sm text-muted">
