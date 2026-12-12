@@ -2,6 +2,25 @@ import { describe, expect, it } from "vitest";
 import { COMPARISONS, CONCERNS, IMPLANT_PARTS, TOOTH_LAYERS, VISIT_STEPS, type Concern } from "@/components/site/home/guide-content";
 import { resolveConcern, splitAccent, toGuideService, type GuideService } from "@/components/site/home/guide";
 import { revealInitialState } from "@/components/site/home/reveal";
+import { proofItems } from "@/components/site/home/proof";
+
+describe("proofItems", () => {
+  const doctor = { name: "Dr. Narayani Shankar", qualifications: "BDS, MDS (Endodontics)", registrationNo: "TN-12345", photoUrl: null };
+
+  it("orders doctor, rating, years, technology", () => {
+    const items = proofItems({ doctor, average: 4.8, count: 21, years: { value: "15+", label: "Years caring for Hosur" }, techPoint: "Implants planned in 3D" });
+    expect(items.map((i) => i.kind)).toEqual(["doctor", "rating", "years", "tech"]);
+  });
+
+  it("drops anything missing instead of showing an empty box", () => {
+    expect(proofItems({ doctor: null, average: 0, count: 0, years: null, techPoint: "  " })).toEqual([]);
+  });
+
+  it("keeps a doctor without a registration number", () => {
+    const [item] = proofItems({ doctor: { ...doctor, registrationNo: null }, average: 0, count: 0, years: null, techPoint: null });
+    expect(item).toMatchObject({ kind: "doctor", registrationNo: null });
+  });
+});
 
 describe("revealInitialState", () => {
   it("only hides content when it can be revealed again: observer present, motion allowed, below the fold", () => {
