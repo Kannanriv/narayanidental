@@ -17,19 +17,21 @@ enum Role {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  phone        String?
-  passwordHash String
-  role         Role
-  active       Boolean   @default(true)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  doctor       Doctor?
-  sessions     Session[]
-  auditLogs    AuditLog[]
+  id               String           @id @default(cuid())
+  name             String
+  email            String           @unique
+  phone            String?
+  passwordHash     String
+  role             Role
+  active           Boolean          @default(true)
+  lastLoginAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  doctor           Doctor?
+  sessions         Session[]
+  auditLogs        AuditLog[]
+  problemsRecorded PatientProblem[] @relation("ProblemRecordedBy")
+  patientNotes     PatientNote[]    @relation("PatientNoteAuthor")
 }
 
 model Doctor {
@@ -93,14 +95,14 @@ model OtpCode {
 
 /// One login (mobile number) can manage several patients (self + family members).
 model PatientAccount {
-  id          String    @id @default(cuid())
-  phone       String    @unique
-  email       String?
-  smsOptIn    Boolean   @default(true)
-  whatsappOptIn Boolean @default(true)
-  createdAt   DateTime  @default(now())
-  patients    Patient[]
-  sessions    Session[]
+  id            String    @id @default(cuid())
+  phone         String    @unique
+  email         String?
+  smsOptIn      Boolean   @default(true)
+  whatsappOptIn Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  patients      Patient[]
+  sessions      Session[]
 }
 
 enum Gender {
@@ -110,61 +112,65 @@ enum Gender {
 }
 
 model Patient {
-  id               String          @id @default(cuid())
-  patientCode      String          @unique // NDC-00001
-  accountId        String?
-  account          PatientAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  relation         String          @default("Self") // Self, Spouse, Child, Parent...
-  firstName        String
-  lastName         String          @default("")
-  phone            String
-  email            String?
-  dob              DateTime?
-  gender           Gender?
-  bloodGroup       String?
-  address          String?
-  city             String?         @default("Hosur")
-  pincode          String?
-  occupation       String?
-  emergencyName    String?
-  emergencyPhone   String?
-  referredBy       String?
-  notes            String?
-  registrationComplete Boolean     @default(false)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  deletedAt        DateTime? // soft delete — clinical history is never hard-deleted
-  medicalHistory   MedicalHistory?
-  appointments     Appointment[]
-  visits           Visit[]
-  toothRecords     ToothRecord[]
-  treatmentPlans   TreatmentPlan[]
-  prescriptions    Prescription[]
-  documents        Document[]
-  invoices         Invoice[]
-  payments         Payment[]
-  reviews          Review[]
+  id                   String           @id @default(cuid())
+  patientCode          String           @unique // NDC-00001
+  accountId            String?
+  account              PatientAccount?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  relation             String           @default("Self") // Self, Spouse, Child, Parent...
+  firstName            String
+  lastName             String           @default("")
+  phone                String
+  email                String?
+  dob                  DateTime?
+  gender               Gender?
+  bloodGroup           String?
+  address              String?
+  city                 String?          @default("Hosur")
+  pincode              String?
+  occupation           String?
+  emergencyName        String?
+  emergencyPhone       String?
+  referredBy           String?
+  notes                String? // desk "Registration note"; staff notes live in PatientNote (staffNotes)
+  tags                 String[]         @default([]) // fixed vocabulary, see PATIENT_TAGS
+  recallIntervalMonths Int              @default(6) // 0 = no recall
+  registrationComplete Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  deletedAt            DateTime? // soft delete — clinical history is never hard-deleted
+  medicalHistory       MedicalHistory?
+  appointments         Appointment[]
+  visits               Visit[]
+  toothRecords         ToothRecord[]
+  treatmentPlans       TreatmentPlan[]
+  prescriptions        Prescription[]
+  documents            Document[]
+  invoices             Invoice[]
+  payments             Payment[]
+  reviews              Review[]
+  problems             PatientProblem[]
+  staffNotes           PatientNote[]
 
   @@index([phone])
   @@index([firstName, lastName])
 }
 
 model MedicalHistory {
-  id               String    @id @default(cuid())
-  patientId        String    @unique
-  patient          Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  allergies        String?
-  conditions       String[]  // Diabetes, Hypertension, Heart disease...
-  medications      String?
+  id                String    @id @default(cuid())
+  patientId         String    @unique
+  patient           Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  allergies         String?
+  conditions        String[] // Diabetes, Hypertension, Heart disease...
+  medications       String?
   pastDentalHistory String?
-  pregnant         Boolean   @default(false)
-  smoker           Boolean   @default(false)
-  alcohol          Boolean   @default(false)
-  bleedingDisorder Boolean   @default(false)
-  consentSigned    Boolean   @default(false)
-  consentName      String?
-  consentAt        DateTime?
-  updatedAt        DateTime  @updatedAt
+  pregnant          Boolean   @default(false)
+  smoker            Boolean   @default(false)
+  alcohol           Boolean   @default(false)
+  bleedingDisorder  Boolean   @default(false)
+  consentSigned     Boolean   @default(false)
+  consentName       String?
+  consentAt         DateTime?
+  updatedAt         DateTime  @updatedAt
 }
 
 // ───────────────────────────── Services & scheduling ─────────────────────────────
@@ -178,34 +184,34 @@ model ServiceCategory {
 }
 
 model Service {
-  id             String           @id @default(cuid())
+  id             String              @id @default(cuid())
   name           String
-  slug           String           @unique
+  slug           String              @unique
   categoryId     String?
-  category       ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  tagline        String           @default("")
-  description    String           @default("")
+  category       ServiceCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tagline        String              @default("")
+  description    String              @default("")
   benefits       String[]
   procedureSteps String[]
-  durationMins   Int              @default(30)
-  priceFrom      Int              @default(0) // INR, shown on website as "from"
-  price          Int              @default(0) // INR, default billing price
-  gstPercent     Int              @default(0)
+  durationMins   Int                 @default(30)
+  priceFrom      Int                 @default(0) // INR, shown on website as "from"
+  price          Int                 @default(0) // INR, default billing price
+  gstPercent     Int                 @default(0)
   imageUrl       String?
-  icon           String           @default("Sparkles")
-  active         Boolean          @default(true)
-  showOnWebsite  Boolean          @default(true)
-  bookable       Boolean          @default(true)
-  featured       Boolean          @default(false)
-  order          Int              @default(0)
+  icon           String              @default("Sparkles")
+  active         Boolean             @default(true)
+  showOnWebsite  Boolean             @default(true)
+  bookable       Boolean             @default(true)
+  featured       Boolean             @default(false)
+  order          Int                 @default(0)
   appointments   Appointment[]
   reviews        Review[]
   videos         Video[]
   faqs           Faq[]
   invoiceItems   InvoiceItem[]
   planItems      TreatmentPlanItem[]
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 }
 
 model Chair {
@@ -260,32 +266,33 @@ enum AppointmentSource {
 }
 
 model Appointment {
-  id            String            @id @default(cuid())
-  code          String            @unique // APT-XXXXXX
-  patientId     String
-  patient       Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctorId      String?
-  doctor        Doctor?           @relation(fields: [doctorId], references: [id], onDelete: SetNull)
-  serviceId     String?
-  service       Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  chairId       String?
-  chair         Chair?            @relation(fields: [chairId], references: [id], onDelete: SetNull)
-  startAt       DateTime
-  endAt         DateTime
-  status        AppointmentStatus @default(REQUESTED)
-  source        AppointmentSource @default(WEB)
-  reason        String?
-  notes         String?
-  tokenNumber   Int? // queue token on check-in day
-  checkedInAt   DateTime?
-  completedAt   DateTime?
-  cancelReason  String?
-  reminder24Sent Boolean          @default(false)
-  reminder2Sent Boolean           @default(false)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
-  visit         Visit?
-  invoices      Invoice[]
+  id             String              @id @default(cuid())
+  code           String              @unique // APT-XXXXXX
+  patientId      String
+  patient        Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId       String?
+  doctor         Doctor?             @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  serviceId      String?
+  service        Service?            @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  chairId        String?
+  chair          Chair?              @relation(fields: [chairId], references: [id], onDelete: SetNull)
+  startAt        DateTime
+  endAt          DateTime
+  status         AppointmentStatus   @default(REQUESTED)
+  source         AppointmentSource   @default(WEB)
+  reason         String?
+  notes          String?
+  tokenNumber    Int? // queue token on check-in day
+  checkedInAt    DateTime?
+  completedAt    DateTime?
+  cancelReason   String?
+  reminder24Sent Boolean             @default(false)
+  reminder2Sent  Boolean             @default(false)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  visit          Visit?
+  invoices       Invoice[]
+  planItems      TreatmentPlanItem[]
 
   @@index([startAt])
   @@index([doctorId, startAt])
@@ -296,14 +303,14 @@ model Appointment {
 // ───────────────────────────── Clinical ─────────────────────────────
 
 model Visit {
-  id             String         @id @default(cuid())
+  id             String           @id @default(cuid())
   patientId      String
-  patient        Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  appointmentId  String?        @unique
-  appointment    Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  patient        Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointmentId  String?          @unique
+  appointment    Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
   doctorId       String?
-  doctor         Doctor?        @relation(fields: [doctorId], references: [id], onDelete: SetNull)
-  date           DateTime       @default(now())
+  doctor         Doctor?          @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  date           DateTime         @default(now())
   chiefComplaint String?
   diagnosis      String?
   treatmentDone  String?
@@ -312,25 +319,26 @@ model Visit {
   pulse          String?
   nextVisitNote  String?
   followUpDate   DateTime?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  deletedAt DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  deletedAt      DateTime?
   toothRecords   ToothRecord[]
   prescriptions  Prescription[]
   documents      Document[]
+  problems       PatientProblem[]
 }
 
 model ToothRecord {
-  id          String   @id @default(cuid())
-  patientId   String
-  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  visitId     String?
-  visit       Visit?   @relation(fields: [visitId], references: [id], onDelete: SetNull)
-  tooth       Int // FDI notation: 11-18, 21-28, 31-38, 41-48
-  condition   String // Caries, Missing, Filled, RCT, Crown, Implant, Mobile, Fractured, Healthy
-  procedure   String?
-  notes       String?
-  createdAt   DateTime @default(now())
+  id        String    @id @default(cuid())
+  patientId String
+  patient   Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visitId   String?
+  visit     Visit?    @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  tooth     Int // FDI notation: 11-18, 21-28, 31-38, 41-48
+  condition String // Caries, Missing, Filled, RCT, Crown, Implant, Mobile, Fractured, Healthy
+  procedure String?
+  notes     String?
+  createdAt DateTime  @default(now())
   deletedAt DateTime?
 
   @@index([patientId, tooth])
@@ -367,18 +375,98 @@ enum PlanItemStatus {
 }
 
 model TreatmentPlanItem {
-  id          String         @id @default(cuid())
-  planId      String
-  plan        TreatmentPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
-  serviceId   String?
-  service     Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  description String
-  tooth       String?
-  sitting     Int            @default(1)
-  cost        Int            @default(0)
-  status      PlanItemStatus @default(PENDING)
-  doneAt      DateTime?
-  order       Int            @default(0)
+  id            String          @id @default(cuid())
+  planId        String
+  plan          TreatmentPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  serviceId     String?
+  service       Service?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  description   String
+  tooth         String?
+  sitting       Int             @default(1)
+  cost          Int             @default(0) // paise
+  status        PlanItemStatus  @default(PENDING)
+  doneAt        DateTime?
+  order         Int             @default(0)
+  problemId     String?
+  problem       PatientProblem? @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  appointmentId String?
+  appointment   Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  invoiceItems  InvoiceItem[]
+
+  @@index([planId])
+  @@index([problemId])
+  @@index([appointmentId])
+}
+
+// ───────────────────────────── Patient 360 ─────────────────────────────
+
+enum ProblemKind {
+  COMPLAINT
+  DIAGNOSIS
+}
+
+enum ProblemStatus {
+  ACTIVE
+  MONITORING
+  RESOLVED
+}
+
+enum ProblemSeverity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum NoteVisibility {
+  ALL_STAFF
+  CLINICAL
+}
+
+/// Problem list entry (chief complaint or diagnosis tracked over time). See docs/adr/0001.
+model PatientProblem {
+  id               String              @id @default(cuid())
+  patientId        String
+  patient          Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visitId          String?
+  visit            Visit?              @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  recordedById     String?
+  recordedBy       User?               @relation("ProblemRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  kind             ProblemKind         @default(DIAGNOSIS)
+  title            String // clinical wording, <= 150
+  patientTitle     String? // plain-language wording for the portal, <= 150; falls back to title
+  teeth            Int[]               @default([]) // FDI, validated with isValidTooth
+  severity         ProblemSeverity     @default(MODERATE)
+  status           ProblemStatus       @default(ACTIVE)
+  onsetDate        DateTime?           @db.Date
+  resolvedAt       DateTime?
+  notes            String? // internal, never shown to patients, <= 2000
+  visibleToPatient Boolean             @default(true)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  deletedAt        DateTime? // soft delete; always filter deletedAt: null
+  planItems        TreatmentPlanItem[]
+
+  @@index([patientId, status])
+  @@index([visitId])
+  @@index([recordedById])
+}
+
+/// Internal staff note on a patient. Never shown to patients. Immutable except pin/unpin and soft delete.
+model PatientNote {
+  id         String         @id @default(cuid())
+  patientId  String
+  patient    Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?          @relation("PatientNoteAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  body       String // <= 2000
+  pinned     Boolean        @default(false)
+  visibility NoteVisibility @default(ALL_STAFF)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  deletedAt  DateTime? // soft delete; always filter deletedAt: null
+
+  @@index([patientId, pinned, createdAt])
+  @@index([authorId])
 }
 
 model Prescription {
@@ -416,18 +504,18 @@ enum DocumentType {
 }
 
 model Document {
-  id         String       @id @default(cuid())
-  patientId  String
-  patient    Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  visitId    String?
-  visit      Visit?       @relation(fields: [visitId], references: [id], onDelete: SetNull)
-  type       DocumentType @default(OTHER)
-  title      String
-  fileId     String
-  file       StoredFile   @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  sharedWithPatient Boolean @default(true)
-  createdAt  DateTime     @default(now())
-  deletedAt DateTime?
+  id                String       @id @default(cuid())
+  patientId         String
+  patient           Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visitId           String?
+  visit             Visit?       @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  type              DocumentType @default(OTHER)
+  title             String
+  fileId            String
+  file              StoredFile   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  sharedWithPatient Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  deletedAt         DateTime?
 }
 
 model StoredFile {
@@ -479,16 +567,21 @@ model Invoice {
 }
 
 model InvoiceItem {
-  id          String   @id @default(cuid())
+  id          String             @id @default(cuid())
   invoiceId   String
-  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice     Invoice            @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   serviceId   String?
-  service     Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  service     Service?           @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   description String
-  quantity    Int      @default(1)
+  quantity    Int                @default(1)
   unitPrice   Int // paise
-  gstPercent  Int      @default(0)
+  gstPercent  Int                @default(0)
   amount      Int // paise, quantity*unitPrice (pre-tax)
+  planItemId  String?
+  planItem    TreatmentPlanItem? @relation(fields: [planItemId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+  @@index([planItemId])
 }
 
 enum PaymentMethod {
@@ -508,26 +601,26 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id             String        @id @default(cuid())
-  receiptNo      String        @unique // RCP-XXXXXX
-  invoiceId      String
-  invoice        Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  patientId      String
-  patient        Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  amount         Int // paise
-  method         PaymentMethod
-  status         PaymentStatus @default(PENDING)
-  cfOrderId      String?       @unique
-  cfPaymentId    String?
+  id               String        @id @default(cuid())
+  receiptNo        String        @unique // RCP-XXXXXX
+  invoiceId        String
+  invoice          Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  patientId        String
+  patient          Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  amount           Int // paise
+  method           PaymentMethod
+  status           PaymentStatus @default(PENDING)
+  cfOrderId        String?       @unique
+  cfPaymentId      String?
   paymentSessionId String?
-  reference      String? // UPI ref / card last4 etc.
-  refundedAmount Int           @default(0)
-  failureReason  String?
-  paidAt         DateTime?
-  recordedById   String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  refunds        Refund[]
+  reference        String? // UPI ref / card last4 etc.
+  refundedAmount   Int           @default(0)
+  failureReason    String?
+  paidAt           DateTime?
+  recordedById     String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  refunds          Refund[]
 
   @@index([invoiceId])
   @@index([patientId])
@@ -589,20 +682,20 @@ enum VideoCategory {
 }
 
 model Video {
-  id          String        @id @default(cuid())
-  title       String
-  description String?
-  category    VideoCategory
-  youtubeId   String? // YouTube video id
-  fileUrl     String? // or an uploaded mp4
-  thumbnailUrl String?
+  id            String        @id @default(cuid())
+  title         String
+  description   String?
+  category      VideoCategory
+  youtubeId     String? // YouTube video id
+  fileUrl       String? // or an uploaded mp4
+  thumbnailUrl  String?
   durationLabel String? // "3:42"
-  serviceId   String?
-  service     Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  featured    Boolean       @default(false)
-  published   Boolean       @default(true)
-  order       Int           @default(0)
-  createdAt   DateTime      @default(now())
+  serviceId     String?
+  service       Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  featured      Boolean       @default(false)
+  published     Boolean       @default(true)
+  order         Int           @default(0)
+  createdAt     DateTime      @default(now())
 }
 
 model WhyUsPoint {
@@ -679,37 +772,37 @@ model Enquiry {
 
 /// Singleton row (id = "clinic")
 model ClinicSettings {
-  id               String  @id @default("clinic")
-  name             String
-  tagline          String
-  phone            String
-  altPhone         String?
-  whatsapp         String
-  email            String
-  addressLine      String
-  landmark         String
-  city             String
-  state            String
-  pincode          String
-  mapEmbedUrl      String?
-  mapLink          String?
-  latitude         Float?
-  longitude        Float?
-  hours            Json // [{ day: "Mon – Sat", time: "9:30 AM – 9:00 PM" }]
-  heroTitle        String
-  heroSubtitle     String
-  heroImageUrl     String?
-  aboutTitle       String
-  aboutText        String
-  aboutImageUrl    String?
-  googleReviewUrl  String?
-  facebookUrl      String?
-  instagramUrl     String?
-  youtubeUrl       String?
-  gstin            String?
-  bookingAdvance   Int     @default(0) // INR; 0 = no advance needed for online bookings
-  invoicePrefix    String  @default("INV")
-  updatedAt        DateTime @updatedAt
+  id              String   @id @default("clinic")
+  name            String
+  tagline         String
+  phone           String
+  altPhone        String?
+  whatsapp        String
+  email           String
+  addressLine     String
+  landmark        String
+  city            String
+  state           String
+  pincode         String
+  mapEmbedUrl     String?
+  mapLink         String?
+  latitude        Float?
+  longitude       Float?
+  hours           Json // [{ day: "Mon – Sat", time: "9:30 AM – 9:00 PM" }]
+  heroTitle       String
+  heroSubtitle    String
+  heroImageUrl    String?
+  aboutTitle      String
+  aboutText       String
+  aboutImageUrl   String?
+  googleReviewUrl String?
+  facebookUrl     String?
+  instagramUrl    String?
+  youtubeUrl      String?
+  gstin           String?
+  bookingAdvance  Int      @default(0) // INR; 0 = no advance needed for online bookings
+  invoicePrefix   String   @default("INV")
+  updatedAt       DateTime @updatedAt
 }
 
 // ───────────────────────────── System ─────────────────────────────
@@ -732,18 +825,19 @@ model Notification {
   createdAt DateTime            @default(now())
 
   @@index([createdAt])
+  @@index([patientId, createdAt])
 }
 
 model AuditLog {
-  id         String   @id @default(cuid())
-  userId     String?
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  actor      String // display name / "patient:<phone>" / "system"
-  action     String // e.g. appointment.update
-  entity     String
-  entityId   String?
-  details    Json?
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actor     String // display name / "patient:<phone>" / "system"
+  action    String // e.g. appointment.update
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
 
   @@index([createdAt])
   @@index([entity, entityId])

@@ -1,6 +1,6 @@
 ---
 name: auth-engineer
-description: Owns authentication, sessions and role-based access control (admin, dentist, receptionist, patient). Use for login/logout, password handling, JWT/session cookies, route protection in proxy.ts, and permission checks.
+description: Owns authentication, sessions and role-based access control (staff roles ADMIN, DOCTOR, RECEPTIONIST, ACCOUNTANT; patients via phone OTP). Use for login/logout, password handling, JWT/session cookies, route protection in proxy.ts, and permission checks.
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - superpowers:test-driven-development

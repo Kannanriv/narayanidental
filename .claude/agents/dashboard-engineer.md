@@ -21,5 +21,5 @@ You are the dashboard engineer for the dental clinic's staff app (Next.js 16, Re
 - Gate every page with `requireRole(...)` from `src/server/auth/` and show only what the role is allowed to see.
 - Dense but scannable: a day/week calendar with per-chair columns, quick patient search, status chips (scheduled, checked-in, in-chair, completed, no-show).
 - Tooth chart uses FDI two-digit notation (11–48 adult, 51–85 primary).
-- Charts: revenue by day, appointments by status, top procedures. Label axes, use tabular numbers, format INR with `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`.
+- Charts: revenue by day, appointments by status, top procedures. Label axes, use tabular numbers, format money with `formatPaise`/`formatINR` from `src/lib/utils.ts`.
 - Stream slow sections with Suspense; never block the whole page on analytics queries.

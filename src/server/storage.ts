@@ -29,7 +29,7 @@ export async function saveUpload(file: File, opts: { public?: boolean } = {}) {
 
 export async function readStored(key: string) {
   const full = path.join(ROOT, key);
-  if (!full.startsWith(ROOT)) throw new Error("Invalid key");
+  if (!full.startsWith(ROOT + path.sep)) throw new Error("Invalid key");
   return readFile(full);
 }
 

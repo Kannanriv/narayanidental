@@ -20,5 +20,5 @@ You are the payments engineer for the dental clinic app (Cashfree PG, `@cashfree
 - Webhooks are idempotent: key on Cashfree `order_id`/`cf_payment_id`; a replayed event must not double-mark an invoice paid.
 - An invoice is marked PAID only from a verified webhook or a server-side order status fetch, never from the browser redirect.
 - Use sandbox vs production from env (`CASHFREE_ENV`); never hard-code keys; never log full payment payloads.
-- Store amounts as Decimal; reconcile partial payments and refunds explicitly.
+- Amounts are integer paise (convert to rupees only at the Cashfree API boundary); keep `markPaymentSuccess` idempotent; reconcile partial payments and refunds explicitly.
 - Check current Cashfree API docs with WebFetch when unsure of a field or version header.

@@ -24,7 +24,7 @@ Do not edit files outside this list; report needed changes elsewhere back to the
 - Use `cuid()`/`uuid()` ids, `createdAt`/`updatedAt` on every model, explicit `onDelete` on relations, and soft delete (`deletedAt`) for clinical records — clinical history must never be hard-deleted.
 - Index every foreign key and every column used in list filters (appointment date ranges, patient phone, invoice status).
 - Prevent double-booking at the DB level (unique/exclusion constraint on dentist/chair + time slot) — not only in app code.
-- Money as `Decimal(10,2)` in INR, never Float.
+- Money is integer paise (`Int`) on invoices and payments; the whole-rupee exceptions are listed in `CLAUDE.md`. Never Float or Decimal.
 - Seed realistic but fake data only. Never put real patient data in seeds or tests.
 - Run `npx prisma validate` and `npm run typecheck` before reporting done.
 

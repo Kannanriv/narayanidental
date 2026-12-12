@@ -41,7 +41,10 @@ This needs the user to have opted into workflows (they asked for one, or said "u
 | ui-engineer | public site, portal, UI kit | `src/app/(public)/**`, `src/app/(portal)/**`, `src/components/{ui,site,forms}/**`, `public/**` |
 | dashboard-engineer | staff app, charts | `src/app/(dashboard)/**`, `src/components/{dashboard,charts}/**` |
 | test-engineer | test infra, integration tests | `vitest.config.ts`, `tests/{setup,factories,integration}/**` |
-| e2e-tester | browser journeys | `tests/e2e/**` |
+| e2e-tester | Playwright infra, smoke | `playwright.config.ts`, `tests/e2e/{fixtures,pages,smoke}/**` |
+| e2e-public-site, e2e-booking, e2e-patient-portal, e2e-staff-ops, e2e-billing-payments, e2e-admin-cms, e2e-access-control, e2e-responsive-a11y | area e2e specs | `tests/e2e/<area>/**` |
+| ui-design-reviewer, ux-heuristics-auditor, interaction-ux-tester, user-flow-tester, first-impression-tester, architecture-reviewer | UI/UX/flow/arch review | `docs/qa/<agent>.md` only |
+| qa-lead | QA fan-in | `docs/qa/REPORT.md` |
 | integrator | fan-in, glue | cross-cutting glue only |
 | code-reviewer | correctness review | read-only |
 | security-auditor | security/privacy | read-only |

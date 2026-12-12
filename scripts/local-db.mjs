@@ -14,6 +14,8 @@ const pg = new EmbeddedPostgres({
   password: "postgres",
   port,
   persistent: true,
+  // Windows defaults to WIN1252, which can't store "₹" or Tamil text.
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
 });
 
 const firstRun = !existsSync(path.join(dataDir, "PG_VERSION"));
