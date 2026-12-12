@@ -122,3 +122,18 @@ describe("guide content", () => {
     expect(all).not.toMatch(/₹|\brs\.?\s?\d|rupee|\bfree\b|\bemi\b|discount|offer/i);
   });
 });
+
+import { parseCount } from "@/components/site/home/count";
+
+describe("parseCount", () => {
+  it("splits a stat into prefix, whole number and suffix", () => {
+    expect(parseCount("15+")).toEqual({ prefix: "", number: 15, suffix: "+" });
+    expect(parseCount("12,000+")).toEqual({ prefix: "", number: 12000, suffix: "+" });
+    expect(parseCount("Since 2011")).toEqual({ prefix: "Since ", number: 2011, suffix: "" });
+  });
+
+  it("leaves decimals and words alone so they render as plain text", () => {
+    expect(parseCount("4.8")).toBeNull();
+    expect(parseCount("Hosur")).toBeNull();
+  });
+});
