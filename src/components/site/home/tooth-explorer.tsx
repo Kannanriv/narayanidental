@@ -1,13 +1,40 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AccentText } from "./accent";
 import { GUIDE_COPY, IMPLANT_PARTS, TOOTH_LAYERS, type ImplantPart, type ToothLayer } from "./guide-content";
 
 type Mode = "natural" | "implant";
+
+/** The realistic 3D model: its own chunk, fetched only when the section comes near the screen. */
+const ToothScene = dynamic(() => import("./tooth3d/tooth-scene"), { ssr: false });
+
+/** If WebGL or the 3D code fails, keep the drawing. */
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function webglAvailable() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 type PartId = ToothLayer["id"] | ImplantPart["id"];
 
 const T = GUIDE_COPY.tooth;
@@ -59,6 +86,31 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
   const href = mode === "natural" ? layerLinks[current.id as ToothLayer["id"]] : undefined;
   const linkLabel = mode === "natural" ? TOOTH_LAYERS.find((l) => l.id === current.id)?.link?.label : undefined;
 
+  // 3D: load when near the viewport, render only while visible, keep the drawing until the first frame is ready.
+  const card = useRef<HTMLDivElement>(null);
+  const [want3d, setWant3d] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const el = card.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData || !webglAvailable()) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setWant3d(true);
+        setInView(e.isIntersecting);
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const show3d = want3d && ready;
+  const onScenePick = (id: string) => {
+    if (parts.some((p) => p.id === id)) setSelected(id as PartId);
+  };
+
   const switchMode = (m: Mode) => {
     setMode(m);
     setSelected(DEFAULT[m]);
@@ -68,8 +120,8 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
     <section aria-labelledby="tooth-heading" className="bg-mist-2 py-16 sm:py-24">
       <div className="container-page grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
         <div className="order-2 lg:order-1">
-          <div className="relative mx-auto max-w-[26rem] rounded-[2rem] border border-line bg-white p-6 shadow-soft sm:p-8">
-            <svg viewBox="0 0 320 420" className="h-auto w-full" role="group" aria-label={mode === "natural" ? T.naturalLabel : T.implantLabel}>
+          <div ref={card} className="relative mx-auto max-w-[26rem] overflow-hidden rounded-[2rem] border border-line bg-white p-6 shadow-soft sm:p-8">
+            <svg viewBox="0 0 320 420" className={cn("h-auto w-full transition-opacity duration-700", show3d && "invisible opacity-0")} role="group" aria-label={mode === "natural" ? T.naturalLabel : T.implantLabel}>
               <Region id="bone" label={TOOTH_LAYERS[5].name} selected={selected} onSelect={setSelected} interactive={mode === "natural"}>
                 <path d={BONE} className="fill-mist-2 stroke-line" strokeWidth={1.5} />
               </Region>
@@ -106,6 +158,21 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
                 <path d={GUM} className="fill-lagoon/25 stroke-lagoon/40" strokeWidth={1.5} />
               </Region>
             </svg>
+            {want3d && (
+              <SceneBoundary onError={() => setWant3d(false)}>
+                <div
+                  role="img"
+                  aria-label={mode === "natural" ? T.scene3dNatural : T.scene3dImplant}
+                  className={cn("absolute inset-0 bg-gradient-to-b from-white to-mist-2 transition-opacity duration-700", show3d ? "opacity-100" : "opacity-0")}
+                >
+                  <ToothScene mode={mode} selected={selected} onSelect={onScenePick} active={inView} onReady={() => setReady(true)} />
+                  <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-muted shadow-soft">
+                    <span className="pointer-coarse:hidden">{T.hint3d}</span>
+                    <span className="hidden pointer-coarse:inline">{T.hint3dTouch}</span>
+                  </span>
+                </div>
+              </SceneBoundary>
+            )}
           </div>
         </div>
 
