@@ -27,9 +27,9 @@ export function Hero({
     <section
       data-hero-overlay
       aria-labelledby="hero-heading"
-      className="bg-cream px-2 pt-2 sm:px-3 sm:pt-3"
+      className="bg-cream"
     >
-      <div className="relative isolate flex h-[calc(100svh-1rem)] min-h-[36rem] overflow-hidden rounded-[1.75rem] bg-ink sm:h-[calc(100svh-1.5rem)] sm:min-h-[40rem] sm:rounded-[2.5rem] lg:max-h-[62rem]">
+      <div className="relative isolate flex h-[100svh] min-h-[36rem] overflow-hidden bg-ink sm:min-h-[40rem] lg:max-h-[62rem]">
         <div className="absolute inset-0 -z-20 lg:left-[16%] lg:[mask-image:linear-gradient(90deg,transparent,#000_24%)]">
           <Image
             src={custom || heroSmile}

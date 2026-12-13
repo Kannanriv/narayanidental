@@ -168,14 +168,15 @@ html[data-scrolled] .site-header { box-shadow: var(--shadow-soft); }
 html:has([data-hero-overlay]) .site-topbar { display: none; }
 html:has([data-hero-overlay]) .site-header {
   position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  right: 0.5rem;
-  border-radius: 1.25rem;
-  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, top 0.35s ease;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, top 0.35s ease, left 0.35s ease, right 0.35s ease, border-radius 0.35s ease;
 }
+html:has([data-hero-overlay])[data-scrolled] .site-header { top: 0.5rem; left: 0.5rem; right: 0.5rem; border-radius: 1.25rem; }
 @media (min-width: 640px) {
-  html:has([data-hero-overlay]) .site-header { top: 0.75rem; left: 0.75rem; right: 0.75rem; }
+  html:has([data-hero-overlay])[data-scrolled] .site-header { top: 0.75rem; left: 0.75rem; right: 0.75rem; }
 }
 html:has([data-hero-overlay]) .site-header > div { transition: height 0.35s ease; }
 html:has([data-hero-overlay]):not([data-scrolled]) .site-header {
