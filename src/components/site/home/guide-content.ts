@@ -30,6 +30,10 @@ export const GUIDE_COPY = {
     naturalLabel: "Natural tooth",
     implantLabel: "Implant",
     partsLabel: "Parts of the tooth",
+    hint3d: "Drag to turn · tap any part",
+    hint3dTouch: "Tap any part to learn about it",
+    scene3dNatural: "3D cut-away of a molar showing enamel, dentine, pulp, root canals, gum and jaw bone",
+    scene3dImplant: "3D cut-away of a dental implant: crown, abutment and titanium post in the jaw bone",
   },
   compare: {
     heading: "Compare your *options*",
