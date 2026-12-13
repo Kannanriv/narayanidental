@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree, Instrument_Serif } from "next/font/google";
+import { Figtree, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
-// Italic serif used only for accent words in headlines.
-const accent = Instrument_Serif({ weight: "400", style: ["italic"], subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -29,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${accent.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

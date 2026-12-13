@@ -117,7 +117,7 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
   };
 
   return (
-    <section aria-labelledby="tooth-heading" className="bg-mist-2 py-16 sm:py-24">
+    <section aria-labelledby="tooth-heading" className="py-20 sm:py-28">
       <div className="container-page grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
         <div className="order-2 lg:order-1">
           <div ref={card} className="relative mx-auto max-w-[26rem] overflow-hidden rounded-[2rem] border border-line bg-white p-6 shadow-soft sm:p-8">

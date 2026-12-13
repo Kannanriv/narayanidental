@@ -24,7 +24,8 @@ export async function SiteFooter() {
   ].filter((s): s is typeof s & { href: string } => !!s.href);
 
   return (
-    <footer className="bg-ink pb-24 pt-16 text-white/75 lg:pb-10">
+    <footer className="px-2 pb-24 pt-2 sm:px-3 sm:pt-3 lg:pb-3">
+      <div className="rounded-[1.75rem] bg-ink pb-10 pt-16 text-white/75 sm:rounded-[2.5rem]">
       <div className="container-page">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
@@ -129,6 +130,7 @@ export async function SiteFooter() {
             </Link>
           </p>
         </div>
+      </div>
       </div>
     </footer>
   );

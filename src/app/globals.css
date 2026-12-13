@@ -8,9 +8,8 @@
    component keeps working; the values are what matter.
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-instrument), ui-serif, Georgia, serif; /* italic accent words only */
 
   /* Core palette (contrast checked: all text pairs ≥4.5:1, icons ≥3:1) */
   --color-ink: #1c2740; /* deep logo navy: headings, dark sections */
@@ -23,6 +22,8 @@
   --color-marigold: #e0884a; /* accent = logo hand orange: booking CTA, stars */
   --color-marigold-600: #d47d3f;
   --color-enamel: #fbfaf7; /* page background, warm white */
+  --color-cream: #f4f2ed; /* warm stage for the home page cards */
+  --color-cream-2: #e9e6df; /* soft warm surface (review cards, chips) */
   --color-mist: #e9edf4; /* navy-tinted surfaces */
   --color-mist-2: #f3f5f9;
   --color-line: #dde2eb; /* borders */
@@ -136,4 +137,23 @@ html[data-scrolled] .site-header { box-shadow: var(--shadow-soft); }
     transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
   }
   .faq-item[open]::details-content { block-size: auto; }
+}
+
+/* ── Cinematic home: intro, word reveal, fanned doctor cards ─────────────────────────────── */
+@keyframes heroPhoto {
+  from { transform: scale(1.14); filter: brightness(0.55) saturate(0.9); }
+  to { transform: scale(1); filter: brightness(1) saturate(1); }
+}
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+/* Each word of the statement lights up as the section scrolls through (--p from 0 to 1; default fully lit). */
+.reveal-word {
+  opacity: clamp(0.18, calc((var(--p, 1) - var(--i, 0)) * 14 + 0.18), 1);
+  transition: opacity 0.25s linear;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fan-card { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s ease-out; }
+  [data-reveal="pending"] .fan-card { transform: translateX(var(--fan-x, 0)) rotate(var(--fan-r, 0deg)) scale(0.96); }
 }

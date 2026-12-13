@@ -32,7 +32,7 @@ export const CLINIC = {
   heroTitle: "Painless root canals and implants, *done right* in Hosur",
   heroSubtitle:
     "Specialist endodontists and implant surgeons under one roof, with 3D scans, gentle anaesthesia and a written estimate before we begin. Most root canals finish in a single sitting.",
-  heroImageUrl: img("1606811841689-23dfddce3e95", 1600),
+  heroImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=2000&h=1250&fit=crop&crop=focalpoint&fp-x=0.47&fp-y=0.385&fp-z=2.6&q=80&auto=format",
   aboutTitle: "A specialist clinic that still feels like your family dentist",
   aboutText: [
     "Narayani Dental Clinic started in 2011 with one chair and one promise from Dr. Narayani Shankar: save the tooth whenever it can be saved, and never let a patient leave confused about what was done or what it cost.",

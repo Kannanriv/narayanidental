@@ -31,7 +31,7 @@ export function VisitTimeline() {
   }, []);
 
   return (
-    <section aria-labelledby="visit-heading" className="bg-mist-2 py-16 sm:py-24">
+    <section aria-labelledby="visit-heading" className="py-20 sm:py-28">
       <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 id="visit-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl sm:leading-[1.04]">

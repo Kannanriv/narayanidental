@@ -162,7 +162,7 @@ export default async function SettingsPage() {
               <FormField name="heroSubtitle" label="Supporting line">
                 <Textarea name="heroSubtitle" defaultValue={s.heroSubtitle} rows={2} maxLength={400} />
               </FormField>
-              <MediaField urlName="heroImageUrl" fileName="heroImageFile" label="Hero image" defaultUrl={s.heroImageUrl} hint="Shown inside the arch frame. Portrait or square works best." />
+              <MediaField urlName="heroImageUrl" fileName="heroImageFile" label="Hero image" defaultUrl={s.heroImageUrl} hint="Shown full width behind the headline, darkened for legibility. A wide, warm close-up (for example a smile) works best." />
               <div className="border-t border-line pt-4" />
               <FormField name="aboutTitle" label="About heading" required>
                 <Input name="aboutTitle" defaultValue={s.aboutTitle} maxLength={140} required />

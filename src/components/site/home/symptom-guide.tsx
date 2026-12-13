@@ -36,7 +36,7 @@ export function SymptomGuide({ concerns }: { concerns: ResolvedConcern[] }) {
   };
 
   return (
-    <section id="guide" aria-labelledby="guide-heading" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="guide" aria-labelledby="guide-heading" className="scroll-mt-24 py-20 sm:py-28">
       <div className="container-page">
         <div className="max-w-2xl">
           <h2 id="guide-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl sm:leading-[1.04]">

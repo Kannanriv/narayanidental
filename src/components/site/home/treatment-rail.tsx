@@ -1,57 +1,59 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Clock3 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { serviceFallbackImage } from "@/components/site/images";
 import { durationLabel } from "@/components/site/service-bits";
-import { ArchImage } from "@/components/site/site-image";
 import type { WebsiteService } from "@/server/site/queries";
 import { AccentText } from "./accent";
-import { RailControls } from "./rail-controls";
 
-/** A swipeable row of treatment cards (server-rendered; only the arrow buttons are client code). */
+/** Treatments as large editorial rows on dark: name and line on the left, a photo on the right that warms on hover. */
 export function TreatmentRail({ services }: { services: WebsiteService[] }) {
   if (!services.length) return null;
   return (
-    <section aria-labelledby="more-heading" className="overflow-hidden py-16 sm:py-24">
+    <section aria-labelledby="more-heading" className="py-20 sm:py-28">
       <div className="container-page">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <h2 id="more-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl sm:leading-[1.04]">
-              <AccentText text="Care for the *whole family*" />
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-soft">Everyday dentistry, done with the same specialist care.</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/services" className="font-semibold text-peacock underline-offset-4 hover:underline">
-              All treatments
-            </Link>
-            <RailControls target="treatment-rail" label="treatments" />
-          </div>
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="more-heading" className="text-balance font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-white sm:text-6xl">
+            <AccentText text="Care for *every smile*" tone="dark" />
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-white/65">From check-ups to cosmetic work, everyday dentistry with the same specialist care.</p>
         </div>
 
-        <ul
-          id="treatment-rail"
-          className="scrollbar-none -mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-        >
+        <ul className="mt-14 border-t border-white/10 sm:mt-20">
           {services.map((s) => (
-            <li key={s.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-[23.5%]">
-              <Link href={`/services/${s.slug}`} className="group block">
-                <ArchImage
-                  src={s.imageUrl || serviceFallbackImage(s)}
-                  alt=""
-                  sizes="(min-width: 1024px) 18rem, (min-width: 640px) 44vw, 72vw"
-                  className="aspect-[4/5] w-full"
-                  imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-                <h3 className="mt-4 font-display text-lg font-semibold text-ink group-hover:text-peacock">{s.name}</h3>
-                {s.tagline && <p className="mt-1 line-clamp-2 text-[0.95rem] leading-relaxed text-ink-soft">{s.tagline}</p>}
-                <p className="mt-2 inline-flex items-center gap-1 text-sm text-muted">
-                  <Clock3 className="size-3.5" aria-hidden />
-                  {durationLabel(s.durationMins)} per sitting
-                </p>
+            <li key={s.id} className="border-b border-white/10">
+              <Link
+                href={`/services/${s.slug}`}
+                className="group grid grid-cols-[1fr_auto] items-center gap-6 py-6 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:py-8"
+              >
+                <div>
+                  <h3 className="flex items-center gap-3 font-display text-2xl font-medium tracking-[-0.02em] text-white transition-transform duration-500 group-hover:translate-x-1 sm:text-[2.1rem]">
+                    {s.name}
+                    <ArrowUpRight className="size-5 text-marigold opacity-0 transition-all duration-300 group-hover:opacity-100" aria-hidden />
+                  </h3>
+                  <p className="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-white/55">
+                    {s.tagline || `${durationLabel(s.durationMins)} per sitting`}
+                    {s.tagline && <span className="text-white/35"> · {durationLabel(s.durationMins)} per sitting</span>}
+                  </p>
+                </div>
+                <div className="relative hidden h-24 w-40 overflow-hidden rounded-2xl sm:block lg:h-28 lg:w-48">
+                  <Image
+                    src={s.imageUrl || serviceFallbackImage(s)}
+                    alt=""
+                    fill
+                    sizes="12rem"
+                    className="object-cover opacity-80 grayscale-[35%] transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
+                  />
+                </div>
               </Link>
             </li>
           ))}
         </ul>
+        <div className="mt-10 text-center">
+          <Link href="/services" className="inline-flex h-12 items-center rounded-full px-6 font-semibold text-white ring-1 ring-white/30 hover:bg-white/10">
+            All treatments
+          </Link>
+        </div>
       </div>
     </section>
   );
