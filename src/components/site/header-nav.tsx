@@ -16,7 +16,7 @@ export function HeaderNav({ groups }: { groups: MenuGroup[] }) {
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav aria-label="Main" className="hidden lg:block">
+    <nav aria-label="Main" className="hdr-nav hidden lg:block">
       <ul className="flex items-center gap-0.5">
         <li>
           <TreatmentsMenu groups={groups} current={isCurrent("/services")} />

@@ -29,10 +29,9 @@ export const CLINIC = {
     { day: "Monday – Saturday", time: "9:30 AM – 1:30 PM, 4:30 PM – 8:30 PM" },
     { day: "Sunday", time: "10:00 AM – 1:00 PM" },
   ],
-  heroTitle: "Painless root canals and implants, *done right* in Hosur",
-  heroSubtitle:
-    "Specialist endodontists and implant surgeons under one roof, with 3D scans, gentle anaesthesia and a written estimate before we begin. Most root canals finish in a single sitting.",
-  heroImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=2000&h=1250&fit=crop&crop=focalpoint&fp-x=0.47&fp-y=0.385&fp-z=2.6&q=80&auto=format",
+  heroTitle: "Painless dentistry, *done right*",
+  heroSubtitle: "Specialist root canals and implants in Hosur.",
+  heroImageUrl: null,
   aboutTitle: "A specialist clinic that still feels like your family dentist",
   aboutText: [
     "Narayani Dental Clinic started in 2011 with one chair and one promise from Dr. Narayani Shankar: save the tooth whenever it can be saved, and never let a patient leave confused about what was done or what it cost.",

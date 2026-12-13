@@ -58,7 +58,7 @@ export function MobileMenu({ groups, tel, phone }: { groups: MenuGroup[]; tel: s
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-mist lg:hidden"
+        className="hdr-menu inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-mist lg:hidden"
       >
         <Menu className="size-6" aria-hidden />
         <span className="sr-only">Open menu</span>
