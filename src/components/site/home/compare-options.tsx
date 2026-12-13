@@ -42,7 +42,7 @@ export function CompareOptions({ optionLinks }: { optionLinks: Record<string, st
   };
 
   return (
-    <section aria-labelledby="compare-heading" className="py-16 sm:py-24">
+    <section aria-labelledby="compare-heading" className="py-20 sm:py-28">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">

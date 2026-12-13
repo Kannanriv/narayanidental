@@ -13,7 +13,7 @@ import { Reveal } from "./reveal";
 export function RctSpotlight({ service }: { service: WebsiteService }) {
   const steps = service.procedureSteps.slice(0, 6);
   return (
-    <section aria-labelledby="rct-heading" className="relative overflow-x-clip bg-ink py-16 text-white sm:py-28">
+    <section aria-labelledby="rct-heading" className="relative overflow-x-clip py-20 text-white sm:py-28">
       <ArchLines className="pointer-events-none absolute -left-32 bottom-0 h-full text-white/[0.05]" />
       <div className="container-page relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -33,7 +33,7 @@ export function RctSpotlight({ service }: { service: WebsiteService }) {
             <ol className="mt-10 max-w-xl">
               {steps.map((s, i) => (
                 <Reveal as="li" key={i} delay={i * 80} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-white/10 py-5">
-                  <span className="font-accent text-3xl italic leading-none text-marigold tabular">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-2xl font-semibold leading-none text-marigold tabular">{String(i + 1).padStart(2, "0")}</span>
                   <span className="text-[1.05rem] leading-relaxed text-white/85">{s}</span>
                 </Reveal>
               ))}
@@ -65,7 +65,7 @@ export function RctSpotlight({ service }: { service: WebsiteService }) {
 
 export function ImplantSpotlight({ service, video }: { service: WebsiteService; video: WebsiteVideo | null }) {
   return (
-    <section aria-labelledby="implant-heading" className="py-16 sm:py-24">
+    <section aria-labelledby="implant-heading" className="py-20 sm:py-28">
       <div className="container-page grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         <div>
           <h2 id="implant-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl sm:leading-[1.04]">

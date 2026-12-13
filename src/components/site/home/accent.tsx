@@ -1,17 +1,19 @@
-import { Fragment } from "react";
 import { splitAccent } from "./guide";
 
-/** Renders a headline where *starred* words appear in the italic serif accent. */
-export function AccentText({ text }: { text: string }) {
+/**
+ * Renders "*accent*" words as the second tone of a two-tone heading (same typeface, lighter colour): slate on light
+ * backgrounds, translucent white on dark ones. Unbalanced asterisks render as typed.
+ */
+export function AccentText({ text, tone = "light" }: { text: string; tone?: "light" | "dark" }) {
   return (
     <>
-      {splitAccent(text).map((p, i) =>
-        p.accent ? (
-          <em key={i} className="font-accent font-normal italic tracking-normal text-peacock">
-            {p.text}
-          </em>
+      {splitAccent(text).map((part, i) =>
+        part.accent ? (
+          <span key={i} className={tone === "dark" ? "text-white/60" : "text-lagoon"}>
+            {part.text}
+          </span>
         ) : (
-          <Fragment key={i}>{p.text}</Fragment>
+          <span key={i}>{part.text}</span>
         ),
       )}
     </>
