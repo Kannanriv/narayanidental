@@ -12,10 +12,10 @@ export function Wordmark({ name, tone = "dark" }: { name: string; tone?: "dark" 
   const [first, ...rest] = name.replace(/\s+clinic$/i, "").split(" ");
   return (
     <span className="inline-flex items-center gap-2.5">
-      {tone === "dark" ? <LogoMark size={46} priority /> : <LogoMark size={44} tile />}
+      {tone === "dark" ? <LogoMark size={46} priority className="wm-logo" /> : <LogoMark size={44} tile />}
       <span className="flex flex-col leading-none">
-        <span className={`font-display text-[1.35rem] font-semibold tracking-tight ${tone === "dark" ? "text-ink" : "text-white"}`}>{first}</span>
-        <span className={`mt-0.5 text-[0.7rem] font-medium ${tone === "dark" ? "text-muted" : "text-white/70"}`}>{rest.join(" ") || "Dental"} Clinic, Hosur</span>
+        <span className={`wm-title font-display text-[1.35rem] font-semibold tracking-tight ${tone === "dark" ? "text-ink" : "text-white"}`}>{first}</span>
+        <span className={`wm-sub mt-0.5 text-[0.7rem] font-medium ${tone === "dark" ? "text-muted" : "text-white/70"}`}>{rest.join(" ") || "Dental"} Clinic, Hosur</span>
       </span>
     </span>
   );
@@ -32,7 +32,7 @@ export async function SiteHeader() {
 
   return (
     <>
-      <div className="bg-ink text-[0.8rem] text-white/80">
+      <div className="site-topbar bg-ink text-[0.8rem] text-white/80">
         <div className="container-page flex h-9 items-center justify-between gap-4">
           <p className="flex min-w-0 items-center gap-1.5 truncate">
             <Clock3 className="size-3.5 shrink-0 text-marigold" aria-hidden />
@@ -58,7 +58,7 @@ export async function SiteHeader() {
           </Link>
           <HeaderNav groups={menu} />
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link href="/auth/login" className={buttonClass("ghost", "sm", "hidden md:inline-flex")}>
+            <Link href="/auth/login" className={buttonClass("ghost", "sm", "hdr-login hidden md:inline-flex")}>
               Patient login
             </Link>
             <Link href="/book" className={buttonClass("accent", "sm", "sm:h-10 sm:px-5")}>

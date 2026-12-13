@@ -9,7 +9,7 @@ import { AccentText } from "@/components/site/home/accent";
 import { CompareOptions } from "@/components/site/home/compare-options";
 import { resolveConcern, toGuideService } from "@/components/site/home/guide";
 import { COMPARISONS, CONCERNS, TOOTH_LAYERS, type ToothLayer } from "@/components/site/home/guide-content";
-import { Hero, type HeroStat } from "@/components/site/home/hero";
+import { Hero } from "@/components/site/home/hero";
 import { DoctorCards, HomeCta, ReviewCards } from "@/components/site/home/people";
 import { proofItems } from "@/components/site/home/proof";
 import { Reveal } from "@/components/site/home/reveal";
@@ -75,12 +75,6 @@ export default async function HomePage() {
     techPoint: points.find((p) => TECH.test(p.title) || TECH.test(p.description))?.title ?? null,
   });
 
-  // Hero stats column: patients treated, years, rating (whatever the clinic has).
-  const heroStats: HeroStat[] = [];
-  const patients = stats.find((s) => /patient/i.test(s.label));
-  if (patients) heroStats.push({ value: patients.value, label: patients.label });
-  if (yearsStat) heroStats.push({ value: yearsStat.value, label: yearsStat.label });
-  if (summary.count > 0) heroStats.push({ value: summary.average.toFixed(1), label: "Average rating" });
 
   // Interactive islands get price-free service data only.
   const guideServices = services.map(toGuideService);
@@ -105,7 +99,7 @@ export default async function HomePage() {
     <div className="bg-cream">
       <JsonLd data={dentistJsonLd(settings, summary, reviews)} />
 
-      <Hero settings={settings} links={links} proof={proof} stats={heroStats} implantHref={implant ? `/services/${implant.slug}` : null} />
+      <Hero settings={settings} proof={proof} />
 
       <StackCard tone="cream" first>
         <Statement

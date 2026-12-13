@@ -14,7 +14,7 @@ export function DoctorCards({ doctors }: { doctors: WebsiteDoctor[] }) {
   const list = doctors.slice(0, 4);
   const mid = (list.length - 1) / 2;
   return (
-    <section aria-labelledby="doctors-heading" className="py-20 sm:py-28">
+    <section aria-labelledby="doctors-heading" className="overflow-x-clip py-20 sm:py-28">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
