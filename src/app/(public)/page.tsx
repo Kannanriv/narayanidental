@@ -108,7 +108,17 @@ export default async function HomePage() {
 
       <Hero settings={settings} proof={proof} />
 
-      <StackCard tone="cream" first>
+      {settings.instagramReels.length > 0 && (
+        <StackCard tone="mist" first>
+          <InstagramReels
+            codes={settings.instagramReels}
+            handle={instagramHandle(settings.instagramUrl)}
+            profileUrl={settings.instagramUrl}
+          />
+        </StackCard>
+      )}
+
+      <StackCard tone="cream" first={settings.instagramReels.length === 0}>
         <Statement
           lines={[
             { words: "At Narayani we believe" },
@@ -207,12 +217,6 @@ export default async function HomePage() {
       {reviews.length > 0 && (
         <StackCard tone="cream">
           <ReviewCards reviews={reviews} average={summary.average} count={summary.count} />
-        </StackCard>
-      )}
-
-      {settings.instagramReels.length > 0 && (
-        <StackCard tone="dark">
-          <InstagramReels codes={settings.instagramReels} handle={instagramHandle(settings.instagramUrl)} profileUrl={settings.instagramUrl} />
         </StackCard>
       )}
 
