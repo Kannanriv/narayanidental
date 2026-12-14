@@ -3,63 +3,36 @@ import { ArrowRight, CalendarCheck2, Phone } from "lucide-react";
 import { Stars } from "@/components/ui/misc";
 import { doctorPhoto } from "@/components/site/blocks";
 import { PHOTO, unsplash } from "@/components/site/images";
-import { ArchImage, SiteImage } from "@/components/site/site-image";
+import { ArchImage } from "@/components/site/site-image";
 import { doctorName, type contactLinks, type SiteSettings, type WebsiteDoctor, type WebsiteReview } from "@/server/site/queries";
 import { AccentText } from "./accent";
+import { DoctorCardRow } from "./doctor-cards";
 import { Reveal } from "./reveal";
 
-/** Specialists as tall photo cards that fan out from a stack as they scroll in (server HTML shows them spread). */
+/** Specialists: a big heading with arrows, then studio-style cards; one is raised (see doctor-cards.tsx). */
 export function DoctorCards({ doctors }: { doctors: WebsiteDoctor[] }) {
   if (!doctors.length) return null;
-  const list = doctors.slice(0, 4);
-  const mid = (list.length - 1) / 2;
+  const list = doctors.slice(0, 4).map((d, i) => ({ id: d.id, name: doctorName(d), role: d.specialization, photo: doctorPhoto(d, i) }));
   return (
     <section aria-labelledby="doctors-heading" className="overflow-x-clip py-20 sm:py-28">
       <div className="container-page">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <DoctorCardRow doctors={list}>
           <div className="max-w-2xl">
-            <h2 id="doctors-heading" className="text-balance font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[3.4rem]">
-              <AccentText text={list.length === 1 ? "Meet your *specialist*" : "Meet your *specialists*"} />
+            <h2 id="doctors-heading" className="text-balance font-display text-5xl font-semibold leading-[1] tracking-[-0.045em] sm:text-7xl">
+              {list.length === 1 ? "Meet your specialist" : "Meet your specialists"}
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-soft">The same doctor plans and carries out your treatment, sitting after sitting.</p>
-          </div>
-          <Link href="/doctors" className="inline-flex items-center gap-1.5 font-semibold text-peacock underline-offset-4 hover:underline">
-            All doctors
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-
-        <Reveal className={`mt-12 grid gap-5 sm:grid-cols-2 ${COLS[list.length] ?? "lg:grid-cols-4"}`}>
-          {list.map((d, i) => {
-            const fan = { "--fan-x": `${(mid - i) * 70}%`, "--fan-r": `${(i - mid) * 4}deg` } as React.CSSProperties;
-            return (
-              <Link
-                key={d.id}
-                href="/doctors"
-                style={fan}
-                className="fan-card group relative block aspect-[3/4] overflow-hidden rounded-[1.5rem] bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-peacock"
-              >
-                <SiteImage
-                  src={doctorPhoto(d, i)}
-                  alt={doctorName(d)}
-                  fill
-                  sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent p-5 pt-16">
-                  <p className="font-display text-lg font-semibold text-white">{doctorName(d)}</p>
-                  <p className="mt-0.5 text-sm text-white/75">{d.specialization}</p>
-                </div>
+            <p className="mt-5 max-w-md leading-relaxed text-ink-soft">
+              The same doctor plans and carries out your treatment, sitting after sitting.{" "}
+              <Link href="/doctors" className="font-semibold text-peacock underline-offset-4 hover:underline">
+                All doctors
               </Link>
-            );
-          })}
-        </Reveal>
+            </p>
+          </div>
+        </DoctorCardRow>
       </div>
     </section>
   );
 }
-
-const COLS: Record<number, string> = { 1: "sm:max-w-sm sm:grid-cols-1", 2: "lg:max-w-3xl", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
 
 const initials = (name: string) =>
   name

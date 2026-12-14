@@ -35,14 +35,14 @@ export function WhyBand({
 
           {points.length > 0 && (
             <ul className="mt-9 max-w-xl">
-              {points.slice(0, 4).map((p, i) => (
+              {points.slice(0, 3).map((p, i) => (
                 <Reveal as="li" key={p.id} delay={i * 80} className="flex gap-4 border-b border-line py-5 last:border-0">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-cream-2 text-ink">
                     <Icon name={p.icon} className="size-5" />
                   </span>
                   <div>
                     <h3 className="font-display text-lg font-semibold">{p.title}</h3>
-                    <p className="mt-1 leading-relaxed text-ink-soft">{p.description}</p>
+                    <p className="mt-1 line-clamp-2 text-[0.95rem] leading-relaxed text-ink-soft">{p.description}</p>
                   </div>
                 </Reveal>
               ))}
