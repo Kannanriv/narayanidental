@@ -11,7 +11,7 @@ export const getSettings = cache(async () => {
 
 export type ClinicSettingsData = Awaited<ReturnType<typeof getSettings>>;
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3400").replace(/\/$/, "");
 
 export function fullAddress(s: Pick<ClinicSettingsData, "addressLine" | "landmark" | "city" | "state" | "pincode">) {
   return `${s.addressLine}, ${s.landmark}, ${s.city}, ${s.state} ${s.pincode}`;

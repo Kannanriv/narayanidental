@@ -25,7 +25,7 @@ npm run db:start
 # Terminal 2
 npm run db:deploy             # apply migrations
 npm run db:seed               # demo content, staff accounts and sample patients
-npm run dev                   # http://localhost:3000
+npm run dev                   # http://localhost:3400
 ```
 
 Using a hosted database instead (Neon / Supabase / RDS)? Put its URL in `DATABASE_URL` and skip `db:start`.
