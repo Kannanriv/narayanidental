@@ -11,6 +11,7 @@ import { CompareOptions } from "@/components/site/home/compare-options";
 import { resolveConcern, toGuideService } from "@/components/site/home/guide";
 import { COMPARISONS, CONCERNS, TOOTH_LAYERS, type ToothLayer } from "@/components/site/home/guide-content";
 import { Hero } from "@/components/site/home/hero";
+import { InstagramReels } from "@/components/site/home/instagram-reels";
 import { DoctorCards, HomeCta, ReviewCards } from "@/components/site/home/people";
 import { proofItems } from "@/components/site/home/proof";
 import { Reveal } from "@/components/site/home/reveal";
@@ -41,6 +42,7 @@ import {
   pickService,
 } from "@/server/site/queries";
 import { dentistJsonLd } from "@/server/site/seo";
+import { instagramHandle } from "@/lib/instagram";
 
 export const revalidate = 300;
 
@@ -205,6 +207,12 @@ export default async function HomePage() {
       {reviews.length > 0 && (
         <StackCard tone="cream">
           <ReviewCards reviews={reviews} average={summary.average} count={summary.count} />
+        </StackCard>
+      )}
+
+      {settings.instagramReels.length > 0 && (
+        <StackCard tone="dark">
+          <InstagramReels codes={settings.instagramReels} handle={instagramHandle(settings.instagramUrl)} profileUrl={settings.instagramUrl} />
         </StackCard>
       )}
 

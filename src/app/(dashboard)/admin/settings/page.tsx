@@ -1,3 +1,4 @@
+import { reelUrl } from "@/lib/instagram";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CheckCircle2, CircleDashed, TriangleAlert } from "lucide-react";
@@ -193,6 +194,13 @@ export default async function SettingsPage() {
                   <Input name="youtubeUrl" defaultValue={s.youtubeUrl ?? ""} maxLength={300} />
                 </FormField>
               </div>
+              <FormField
+                name="instagramReels"
+                label="Instagram reels on the home page"
+                hint="One reel link per line, in the order to show them (up to 12). On Instagram: ⋯ → Copy link. Leave empty to hide the section."
+              >
+                <Textarea name="instagramReels" defaultValue={s.instagramReels.map(reelUrl).join("\n")} rows={5} maxLength={4000} />
+              </FormField>
               <FormActions>
                 <FormSubmit pendingLabel="Saving…">Save links</FormSubmit>
               </FormActions>

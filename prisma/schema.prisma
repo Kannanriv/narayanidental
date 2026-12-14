@@ -798,6 +798,7 @@ model ClinicSettings {
   googleReviewUrl String?
   facebookUrl     String?
   instagramUrl    String?
+  instagramReels  String[] @default([]) // Instagram reel shortcodes shown on the home page, in order
   youtubeUrl      String?
   gstin           String?
   bookingAdvance  Int      @default(0) // INR; 0 = no advance needed for online bookings

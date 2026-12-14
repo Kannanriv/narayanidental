@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { parseReelList } from "@/lib/instagram";
 import { normalizePhone, str } from "@/lib/utils";
 import type { ActionState } from "@/lib/validators";
 import { requireStaff } from "@/server/auth/session";
@@ -73,6 +74,14 @@ const SECTIONS = {
     facebookUrl: httpsUrl(),
     instagramUrl: httpsUrl(),
     youtubeUrl: httpsUrl(),
+    instagramReels: z
+      .string()
+      .max(4000)
+      .superRefine((v, ctx) => {
+        const { bad } = parseReelList(v);
+        if (bad.length) ctx.addIssue({ code: "custom", message: `Not an Instagram reel link: ${bad[0].slice(0, 60)}` });
+      })
+      .transform((v) => parseReelList(v).codes),
   }),
   billing: z.object({
     gstin: z

@@ -42,7 +42,9 @@ export const CLINIC = {
   aboutImageUrl: img("1588776813677-77aaf5595b83", 1200),
   googleReviewUrl: "https://www.google.com/search?q=Narayani+Dental+Clinic+Hosur",
   facebookUrl: "https://www.facebook.com/narayanidentalhosur",
-  instagramUrl: "https://www.instagram.com/narayanidentalhosur",
+  instagramUrl: "https://www.instagram.com/narayanidental/",
+  // The clinic's own reels (public posts on @narayanidental), newest first.
+  instagramReels: ["Dg7kLKVp_iT", "Dg2R9F7prQ3", "Dg0BsrFJLX6", "Dghn3LDpwCc", "DgmHDTXJ-HZ", "Dge6YE4JrAi", "DgW1_C5pd-G", "Dgun2PsJNNl"],
   youtubeUrl: "https://www.youtube.com/@narayanidentalhosur",
   gstin: null,
   bookingAdvance: 0,
