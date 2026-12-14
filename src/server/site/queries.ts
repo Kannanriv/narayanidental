@@ -57,6 +57,7 @@ const FALLBACK_SETTINGS: ClinicSettingsData = {
   googleReviewUrl: null,
   facebookUrl: null,
   instagramUrl: null,
+  instagramReels: [],
   youtubeUrl: null,
   gstin: null,
   bookingAdvance: 0,
