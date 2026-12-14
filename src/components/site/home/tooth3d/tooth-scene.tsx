@@ -18,7 +18,8 @@ type Id = "enamel" | "dentine" | "pulp" | "canals" | "gum" | "bone" | "crown" | 
 
 const CUT = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 const COPPER = new THREE.Color("#e0884a");
-const TARGET = new THREE.Vector3(1.6, -3.4, -1);
+const TARGET = new THREE.Vector3(1.6, -3.2, -1);
+const DIST = 64;
 
 // ── Materials ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -30,19 +31,25 @@ function trabecular(): THREE.CanvasTexture | null {
   c.width = c.height = 256;
   const g = c.getContext("2d");
   if (!g) return null;
-  g.fillStyle = "#ead9b9";
+  g.fillStyle = "#f0e4cc";
   g.fillRect(0, 0, 256, 256);
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = `rgba(${170 + rnd() * 30}, ${120 + rnd() * 25}, ${80 + rnd() * 20}, ${0.25 + rnd() * 0.35})`;
+  // Spongy bone: many small, soft pores with a faint warm rim, not blotches.
+  for (let i = 0; i < 520; i++) {
+    const x = rnd() * 256, y = rnd() * 256, r = 0.8 + rnd() * rnd() * 4.2;
+    g.fillStyle = `rgba(196, 150, 104, ${0.12 + rnd() * 0.18})`;
     g.beginPath();
-    g.ellipse(rnd() * 256, rnd() * 256, 2 + rnd() * 7, 1.5 + rnd() * 5, rnd() * Math.PI, 0, Math.PI * 2);
+    g.ellipse(x, y, r * 1.35, r, rnd() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = `rgba(250, 242, 228, ${0.5 + rnd() * 0.3})`;
+    g.beginPath();
+    g.ellipse(x - r * 0.2, y - r * 0.2, r * 0.7, r * 0.5, rnd() * Math.PI, 0, Math.PI * 2);
     g.fill();
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(5, 5);
+  t.repeat.set(3, 3);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -67,7 +74,7 @@ function makeLooks() {
       pulp: physical({ color: "#b8404b", roughness: 0.45 }),
       canals: physical({ color: "#a93a46", roughness: 0.45 }),
       gum: physical({ color: "#d98389", roughness: 0.42, sheen: 0.6, sheenColor: new THREE.Color("#ffc2c6"), clearcoat: 0.35, clearcoatRoughness: 0.4 }),
-      bone: physical({ color: "#e4d0ac", roughness: 0.85 }),
+      bone: physical({ color: "#eadcbf", roughness: 0.8, sheen: 0.2, sheenColor: new THREE.Color("#fff6e6") }),
       crown: physical({ color: "#f5f2ea", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, ior: 1.6 }),
       abutment: physical({ color: "#c6cad1", metalness: 1, roughness: 0.16 }, false),
       post: physical({ color: "#a2a7af", metalness: 1, roughness: 0.32 }, false),
@@ -112,6 +119,26 @@ function CutLayer({ geos, surface, cap, order }: { geos: THREE.BufferGeometry[];
       </mesh>
     </>
   );
+}
+
+// ── Pins: numbered markers on the cut face (or the metal), matching the list beside the model ────────────
+
+const ANCHORS: Record<Mode, Partial<Record<Id, [number, number, number]>>> = {
+  natural: { enamel: [-5.05, 5.2, 0.05], dentine: [-3.35, 2.2, 0.05], pulp: [0, 2.3, 0.05], canals: [2.45, -6, 0.05], gum: [8.6, -0.6, 0.05], bone: [7.6, -8.5, 0.05] },
+  implant: { crown: [-3.6, 4.6, 0.05], abutment: [0, 2.6, 1.6], post: [0, -6.5, 2.3] },
+};
+
+/** Projects each anchor to screen space every rendered frame and moves its DOM pin there. */
+function PinTracker({ mode, place }: { mode: Mode; place: (id: string, x: number, y: number) => void }) {
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    for (const [id, p] of Object.entries(ANCHORS[mode])) {
+      if (!p) continue;
+      v.set(p[0], p[1], p[2]).project(camera);
+      place(id, ((v.x + 1) / 2) * size.width, ((1 - v.y) / 2) * size.height);
+    }
+  });
+  return null;
 }
 
 // ── Scene ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,7 +230,7 @@ function Model({ mode, selected, onSelect, onHover }: { mode: Mode; selected: st
 /** Gentle idle sway around the front-right view until the visitor turns the model themselves. */
 function Sway({ enabled, controls }: { enabled: boolean; controls: React.RefObject<{ target: THREE.Vector3; update: () => void } | null> }) {
   const camera = useThree((s) => s.camera);
-  const sph = useRef(new THREE.Spherical(70, 1.34, 0.62));
+  const sph = useRef(new THREE.Spherical(DIST, 1.34, 0.62));
   useFrame(({ clock }) => {
     if (!enabled) return;
     sph.current.theta = 0.62 + Math.sin(clock.elapsedTime * 0.32) * 0.24;
@@ -220,12 +247,15 @@ export default function ToothScene({
   onSelect,
   active,
   onReady,
+  numbers,
 }: {
   mode: Mode;
   selected: string;
   onSelect: (id: string) => void;
   active: boolean;
   onReady: () => void;
+  /** Pin labels by part id ("01", "02" …); parts without one get no pin. */
+  numbers: Record<string, string>;
 }) {
   // Client-only component (loaded with ssr: false), so reading the media query while rendering is safe.
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -233,9 +263,17 @@ export default function ToothScene({
   const [hover, setHover] = useState(false);
   const controls = useRef<{ target: THREE.Vector3; update: () => void } | null>(null);
   const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  const start = useMemo(() => new THREE.Vector3().setFromSpherical(new THREE.Spherical(70, 1.34, 0.62)).add(TARGET), []);
+  const pinEls = useRef<Record<string, HTMLElement | null>>({});
+  const placePin = (id: string, x: number, y: number) => {
+    const el = pinEls.current[id];
+    if (!el) return;
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    el.style.opacity = "1";
+  };
+  const start = useMemo(() => new THREE.Vector3().setFromSpherical(new THREE.Spherical(DIST, 1.34, 0.62)).add(TARGET), []);
 
   return (
+    <div className="relative size-full">
     <Canvas
       className={hover ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}
       gl={{ stencil: true, antialias: true, alpha: true }}
@@ -262,8 +300,9 @@ export default function ToothScene({
       <directionalLight position={[26, 34, 30]} intensity={2.3} />
       <directionalLight position={[-20, 8, 30]} intensity={0.45} />
 
-      <ContactShadows position={[0, -15.4, 0]} scale={46} blur={2.6} far={22} opacity={0.32} frames={1} color="#1c2740" />
+      <ContactShadows position={[0, -15.4, 0]} scale={46} blur={3} far={22} opacity={0.55} frames={1} color="#05070d" />
       <Model mode={mode} selected={selected} onSelect={onSelect} onHover={setHover} />
+      <PinTracker mode={mode} place={placePin} />
 
       <OrbitControls
         ref={controls as never}
@@ -280,5 +319,27 @@ export default function ToothScene({
       />
       <Sway enabled={!reduced && !touched} controls={controls} />
     </Canvas>
+      {Object.keys(ANCHORS[mode]).map((id) =>
+        numbers[id] ? (
+          <button
+            key={`${mode}-${id}`}
+            ref={(el) => {
+              pinEls.current[id] = el;
+            }}
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={() => onSelect(id)}
+            style={{ opacity: 0, transform: "translate(-9999px, 0)" }}
+            className={
+              "absolute left-0 top-0 grid size-7 cursor-pointer place-items-center rounded-full text-[0.7rem] font-semibold tabular-nums shadow-[0_4px_14px_rgb(0_0_0/0.35)] transition-[opacity,background-color,box-shadow] duration-300 " +
+              (selected === id ? "bg-[#e0884a] text-[#1c2740] ring-4 ring-[#e0884a]/30" : "bg-white/90 text-[#1c2740] hover:bg-white")
+            }
+          >
+            {numbers[id]}
+          </button>
+        ) : null,
+      )}
+    </div>
   );
 }
