@@ -37,7 +37,7 @@ export function Hero({
             fill
             priority
             quality={90}
-            sizes="(orientation: portrait) 155vh, 100vw"
+            sizes="(orientation: portrait) 100vh, 100vw"
             placeholder={custom ? "empty" : "blur"}
             className="object-cover object-[53%_40%] motion-safe:animate-[heroPhoto_2.4s_cubic-bezier(0.2,0.7,0.1,1)_both] sm:object-[70%_45%] lg:object-[60%_45%]"
           />

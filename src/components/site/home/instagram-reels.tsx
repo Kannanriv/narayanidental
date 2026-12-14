@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Instagram } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { reelEmbedUrl } from "@/lib/instagram";
 import { AccentText } from "./accent";
 
@@ -11,6 +11,29 @@ import { AccentText } from "./accent";
  */
 export function InstagramReels({ codes, handle, profileUrl }: { codes: string[]; handle: string | null; profileUrl: string | null }) {
   const rail = useRef<HTMLUListElement>(null);
+  const section = useRef<HTMLElement>(null);
+  // Players start only after the page has loaded and once the section is near the screen.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || near) return;
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io?.disconnect();
+        }
+      }, { rootMargin: "200px 0px" });
+      io.observe(el);
+    };
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
+    return () => {
+      window.removeEventListener("load", watch);
+      io?.disconnect();
+    };
+  }, [near]);
   const step = (dir: 1 | -1) => {
     const el = rail.current;
     if (!el) return;
@@ -20,7 +43,7 @@ export function InstagramReels({ codes, handle, profileUrl }: { codes: string[];
   const name = handle ? `@${handle}` : "Instagram";
 
   return (
-    <section aria-labelledby="reels-heading" className="pb-16 pt-12 sm:pb-24 sm:pt-16">
+    <section ref={section} aria-labelledby="reels-heading" className="pb-16 pt-12 sm:pb-24 sm:pt-16">
       <div className="container-page flex flex-wrap items-end justify-between gap-5 sm:gap-6">
         <div className="max-w-xl">
           <p className="text-sm font-medium text-muted">(real patients, real team)</p>
@@ -71,19 +94,51 @@ export function InstagramReels({ codes, handle, profileUrl }: { codes: string[];
               <span aria-hidden className="absolute inset-0 grid place-items-center">
                 <Instagram className="size-8 text-ink/15 motion-safe:animate-pulse" />
               </span>
-              <iframe
-                src={reelEmbedUrl(code)}
-                title={`Reel ${i + 1} of ${codes.length} from ${name}`}
-                loading="lazy"
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                allowFullScreen
-                scrolling="no"
-                className="relative block h-[36.75rem] w-full border-0"
-              />
+              <ReelFrame code={code} rail={rail} active={near} title={`Reel ${i + 1} of ${codes.length} from ${name}`} />
             </div>
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * One Instagram player, created once the section is active and its card is visible inside the rail (cards further
+ * along stay empty until the visitor slides to them), so nobody pays for players they never see.
+ */
+function ReelFrame({ code, title, rail, active }: { code: string; title: string; rail: React.RefObject<HTMLUListElement | null>; active: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !active || show) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShow(true);
+          io.disconnect();
+        }
+      },
+      { root: rail.current, rootMargin: "0px 10%" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [active, show, rail]);
+
+  return (
+    <div ref={ref} className="relative h-[36.75rem]">
+      {show && (
+        <iframe
+          src={reelEmbedUrl(code)}
+          title={title}
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowFullScreen
+          scrolling="no"
+          className="block size-full border-0"
+        />
+      )}
+    </div>
   );
 }

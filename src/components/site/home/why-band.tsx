@@ -24,7 +24,7 @@ export function WhyBand({
       <div className="container-page grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] sm:aspect-[5/5] lg:aspect-[4/5]">
           <Image src={photo || unsplash(PHOTO.doctorFemale, 1000)} alt="A dentist at Narayani Dental Clinic" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
-          <span className="absolute bottom-4 left-4 rounded-full bg-white/75 px-3.5 py-1.5 text-sm font-medium text-ink backdrop-blur">Narayani Dental Clinic</span>
+          <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3.5 py-1.5 text-sm font-medium text-ink">Narayani Dental Clinic</span>
         </div>
 
         <div>

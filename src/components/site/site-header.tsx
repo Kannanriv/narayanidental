@@ -51,7 +51,7 @@ export async function SiteHeader() {
         </div>
       </div>
       <HeaderScroll />
-      <header className="site-header sticky top-0 z-40 border-b border-line/80 bg-enamel/90 backdrop-blur-md transition-shadow duration-300 supports-[backdrop-filter]:bg-enamel/80">
+      <header className="site-header sticky top-0 z-40 border-b border-line/80 bg-enamel/95 transition-shadow duration-300 lg:backdrop-blur-md lg:supports-[backdrop-filter]:bg-enamel/80">
         <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
           <Link href="/" className="shrink-0 rounded-lg" aria-label={`${settings.name}, home`}>
             <Wordmark name={settings.name} />
