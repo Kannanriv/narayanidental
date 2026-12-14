@@ -5,7 +5,7 @@ import "./globals.css";
 const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3400";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

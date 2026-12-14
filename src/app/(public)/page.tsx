@@ -5,6 +5,7 @@ import { FaqList, JsonLd, LocationBlock } from "@/components/site/blocks";
 import { PHOTO, unsplash } from "@/components/site/images";
 import { SectionHeading } from "@/components/site/section";
 import { VideoCard, VideoPlayer } from "@/components/site/video-card";
+import { AboutIntro } from "@/components/site/home/about-intro";
 import { AccentText } from "@/components/site/home/accent";
 import { CompareOptions } from "@/components/site/home/compare-options";
 import { resolveConcern, toGuideService } from "@/components/site/home/guide";
@@ -16,6 +17,9 @@ import { Reveal } from "@/components/site/home/reveal";
 import { ImplantSpotlight, RctSpotlight } from "@/components/site/home/spotlights";
 import { StackCard } from "@/components/site/home/stack-card";
 import { Statement } from "@/components/site/home/statement";
+import floatChair from "@/assets/home/float-chair.jpg";
+import floatGlasses from "@/assets/home/float-glasses.jpg";
+import floatSmile from "@/assets/home/float-smile.jpg";
 import { SymptomGuide } from "@/components/site/home/symptom-guide";
 import { ToothExplorer } from "@/components/site/home/tooth-explorer";
 import { TreatmentRail } from "@/components/site/home/treatment-rail";
@@ -65,6 +69,7 @@ export default async function HomePage() {
 
   // Proof strip: lead specialist, rating, years, one technology line from the clinic's own why-us points.
   const lead = doctors[0];
+  const aboutStat = stats.find((s) => /patient/i.test(s.label)) ?? stats[0];
   const yearsStat = stats.find((s) => /year/i.test(s.label));
   const maxYears = Math.max(0, ...doctors.map((d) => d.experienceYears));
   const proof = proofItems({
@@ -103,36 +108,28 @@ export default async function HomePage() {
 
       <StackCard tone="cream" first>
         <Statement
-          tokens={[
-            "At",
-            "Narayani",
-            "we",
-            "believe",
-            { img: unsplash(PHOTO.doctorFemale, 300), alt: "One of our dentists" },
-            "good",
-            "dentistry",
-            "starts",
-            "with",
-            "listening:",
-            "a",
-            "clear",
-            "plan,",
-            { img: unsplash(PHOTO.smileB, 300), alt: "A smiling patient" },
-            "a",
-            "gentle",
-            "hand",
-            "and",
-            "no",
-            "surprises",
-            { img: unsplash(PHOTO.clinicA, 300), alt: "Our clinic" },
+          lines={[
+            { words: "At Narayani we believe" },
+            { words: "good dentistry starts", lead: "logo", indent: true },
+            { words: "with listening", accent: true, trail: { img: floatSmile, alt: "A bright smile" } },
           ]}
-          aside="Specialist root canal and implant care in Hosur, with everyday dentistry for the whole family. You always know your options, the number of sittings and the cost before we begin."
+          floats={[
+            { img: floatChair, alt: "", at: "left-[24%] -top-6", size: "size-24 xl:size-28", depth: -40 },
+            { img: unsplash(PHOTO.doctorFemale, 300), alt: "", at: "right-[4%] top-[22%]", size: "size-24 xl:size-28", depth: 60 },
+            { img: floatGlasses, alt: "", at: "-left-6 top-[62%] xl:-left-16", size: "size-20 xl:size-24", depth: 30 },
+          ]}
+          aside="Specialist root canal and implant care in Hosur, with everyday dentistry for the whole family. You know your options and the cost before we begin."
+          label="Book by phone"
           phone={settings.phone}
           tel={links.tel}
         />
       </StackCard>
 
       <StackCard tone="white">
+        <AboutIntro stat={aboutStat ? { value: aboutStat.value, label: aboutStat.label } : null} />
+      </StackCard>
+
+      <StackCard tone="cream">
         <Reveal>
           <SymptomGuide concerns={concerns} />
         </Reveal>

@@ -1,18 +1,51 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, type CSSProperties } from "react";
-import { Phone } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { LogoMark } from "@/components/ui/logo";
 
-type Token = string | { img: string; alt: string };
+export interface StatementLine {
+  /** Words of the line; the line with `accent` is set in copper. */
+  words: string;
+  accent?: boolean;
+  /** Something set before the first word (the logo) or after the last (a round photo). */
+  lead?: "logo";
+  trail?: { img: StaticImageData; alt: string };
+  /** Indent the line on large screens, for the staggered editorial rag. */
+  indent?: boolean;
+}
+
+export interface FloatPhoto {
+  img: StaticImageData | string;
+  alt: string;
+  /** Position class for large screens, e.g. "left-[22%] -top-4". */
+  at: string;
+  /** Parallax depth: px the photo drifts across the scroll. Negative drifts up. */
+  depth: number;
+  size: string;
+}
 
 /**
- * Editorial statement whose words light up one by one as the section scrolls through the screen, with small photos
- * set between the words. Server HTML and reduced motion show it fully lit (--p defaults to 1).
+ * Editorial statement whose words light up one by one as the section scrolls through the screen. Small photos float
+ * around the words and drift at their own depth. Server HTML and reduced motion show everything lit and still.
  */
-export function Statement({ tokens, aside, phone, tel }: { tokens: Token[]; aside: string; phone: string; tel: string }) {
+export function Statement({
+  lines,
+  floats,
+  aside,
+  label,
+  phone,
+  tel,
+}: {
+  lines: StatementLine[];
+  floats: FloatPhoto[];
+  aside: string;
+  label: string;
+  phone: string;
+  tel: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const words = tokens.filter((t) => typeof t === "string").length;
+  const total = lines.reduce((n, l) => n + l.words.split(" ").length, 0);
 
   useEffect(() => {
     const el = ref.current;
@@ -40,35 +73,58 @@ export function Statement({ tokens, aside, phone, tel }: { tokens: Token[]; asid
   }, []);
 
   let w = 0;
+  const word = (text: string, key: string): ReactNode => {
+    const style = { "--i": String(w++ / total) } as CSSProperties;
+    return (
+      <span key={key} className="reveal-word" style={style}>
+        {text}{" "}
+      </span>
+    );
+  };
+
   return (
     <section aria-label="Our approach" className="py-20 sm:py-32">
-      <div className="container-page">
-        <div ref={ref}>
-          <p className="max-w-5xl text-balance font-display text-[2rem] font-semibold leading-[1.12] tracking-[-0.035em] text-ink sm:text-[3.4rem] lg:text-[4.1rem]">
-            {tokens.map((t, i) => {
-              if (typeof t === "string") {
-                const style = { "--i": String(w++ / words) } as CSSProperties;
-                return (
-                  <span key={i} className="reveal-word" style={style}>
-                    {t}{" "}
-                  </span>
-                );
-              }
-              return (
-                <span key={i} className="relative mx-1 inline-block h-[0.82em] w-[1.5em] translate-y-[0.08em] overflow-hidden rounded-[0.35em] align-baseline sm:mx-2">
-                  <Image src={t.img} alt={t.alt} fill sizes="8rem" className="object-cover" />
+      <div ref={ref} className="container-page relative">
+        {floats.map((f, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`statement-float absolute hidden overflow-hidden rounded-2xl shadow-[0_18px_40px_-20px_rgb(28_39_64/0.45)] lg:block ${f.at} ${f.size}`}
+            style={{ "--depth": `${f.depth}px` } as CSSProperties}
+          >
+            <Image src={f.img} alt={f.alt} fill sizes="10rem" className="object-cover" />
+          </span>
+        ))}
+
+        <p className="relative max-w-6xl font-display text-[2.2rem] font-semibold leading-[1.1] tracking-[-0.04em] text-ink sm:text-[3.6rem] lg:pt-16 lg:text-[4.6rem]">
+          {lines.map((l, li) => (
+            <span key={li} className={`block ${l.indent ? "lg:pl-[11%]" : ""} ${l.accent ? "text-[#c46a2e]" : ""}`}>
+              {l.lead === "logo" && (
+                <span className="mr-3 inline-block translate-y-[0.1em] align-baseline sm:mr-5">
+                  <LogoMark size={64} className="h-[0.9em] w-auto" />
                 </span>
-              );
-            })}
-          </p>
-        </div>
-        <div className="mt-12 grid gap-6 sm:ml-auto sm:max-w-md">
+              )}
+              {l.words.split(" ").map((t, ti) => word(t, `${li}-${ti}`))}
+              {l.trail && (
+                <span className="relative ml-1 inline-block size-[0.95em] translate-y-[0.14em] overflow-hidden rounded-full align-baseline ring-4 ring-cream">
+                  <Image src={l.trail.img} alt={l.trail.alt} fill sizes="6rem" className="object-cover" />
+                </span>
+              )}
+            </span>
+          ))}
+        </p>
+
+        <div className="mt-12 grid gap-6 sm:ml-auto sm:mt-16 sm:max-w-sm lg:mr-[2%]">
           <p className="leading-relaxed text-ink-soft">{aside}</p>
-          <a href={tel} className="inline-flex items-center gap-3 font-semibold text-peacock underline-offset-4 hover:underline">
-            <span className="h-px w-10 bg-peacock/40" aria-hidden />
-            <Phone className="size-4" aria-hidden />
-            {phone}
-          </a>
+          <div>
+            <p className="flex items-center gap-3 text-sm text-muted">
+              <span className="h-px w-10 bg-[#c46a2e]/60" aria-hidden />
+              {label}
+            </p>
+            <a href={tel} className="mt-2 inline-block font-display text-2xl font-semibold tracking-tight text-[#c46a2e] underline decoration-[#c46a2e]/40 underline-offset-[6px] hover:decoration-[#c46a2e] sm:ml-[3.25rem]">
+              {phone}
+            </a>
+          </div>
         </div>
       </div>
     </section>
