@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Rotate3d } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AccentText } from "./accent";
 import { GUIDE_COPY, IMPLANT_PARTS, TOOTH_LAYERS, type ImplantPart, type ToothLayer } from "./guide-content";
@@ -91,14 +91,20 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
   const [want3d, setWant3d] = useState(false);
   const [inView, setInView] = useState(false);
   const [ready, setReady] = useState(false);
+  // On phones and low-power devices the drawing stays until the visitor asks for 3D (saves ~440 KB and the GPU).
+  const [can3d, setCan3d] = useState<"no" | "ask" | "auto">("no");
   useEffect(() => {
     const el = card.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saveData || !webglAvailable()) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    if (!webglAvailable()) return;
+    const lite = nav.connection?.saveData || window.matchMedia("(max-width: 767px)").matches || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    const auto = !lite;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- device capability is only known on the client
+    setCan3d(auto ? "auto" : "ask");
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) setWant3d(true);
+        if (e.isIntersecting && auto) setWant3d(true);
         setInView(e.isIntersecting);
       },
       { rootMargin: "300px 0px" },
@@ -236,10 +242,21 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
                 </div>
               </SceneBoundary>
             )}
-            <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/70 ring-1 ring-white/15 backdrop-blur">
-              <span className="pointer-coarse:hidden">{T.hint3d}</span>
-              <span className="hidden pointer-coarse:inline">{T.hint3dTouch}</span>
-            </span>
+            {can3d === "ask" && !want3d ? (
+              <button
+                type="button"
+                onClick={() => setWant3d(true)}
+                className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-[0_8px_24px_rgb(0_0_0/0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold"
+              >
+                <Rotate3d className="size-4 text-marigold" aria-hidden />
+                View in 3D
+              </button>
+            ) : (
+              <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/70 ring-1 ring-white/15">
+                <span className="pointer-coarse:hidden">{T.hint3d}</span>
+                <span className="hidden pointer-coarse:inline">{T.hint3dTouch}</span>
+              </span>
+            )}
           </div>
 
           {/* Index (phones and tablets) */}

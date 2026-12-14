@@ -51,23 +51,42 @@ export function Statement({
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
+    let last = "";
+    let listening = false;
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       // 0 when the block's top reaches 85% of the screen, 1 when its bottom passes 45%.
       const p = (vh * 0.85 - r.top) / (r.height + vh * 0.4);
-      el.style.setProperty("--p", String(Math.min(1.05, Math.max(0, p))));
+      const v = Math.min(1.05, Math.max(0, p)).toFixed(3);
+      if (v !== last) {
+        last = v;
+        el.style.setProperty("--p", v);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const listen = (on: boolean) => {
+      if (on === listening) return;
+      listening = on;
+      if (on) {
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        onScroll();
+      } else {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      }
+    };
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // Only do the per-frame work while the statement is on (or about to come on) screen.
+    const io = new IntersectionObserver(([e]) => listen(e.isIntersecting), { rootMargin: "25% 0px" });
+    io.observe(el);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      io.disconnect();
+      listen(false);
       cancelAnimationFrame(raf);
     };
   }, []);

@@ -151,14 +151,13 @@ html[data-scrolled] .site-header { box-shadow: var(--shadow-soft); }
 /* Each word of the statement lights up as the section scrolls through (--p from 0 to 1; default fully lit). */
 .reveal-word {
   opacity: clamp(0.18, calc((var(--p, 1) - var(--i, 0)) * 14 + 0.18), 1);
-  transition: opacity 0.25s linear;
 }
 @media (prefers-reduced-motion: no-preference) {
 }
 
 /* Statement photos drift at their own depth as the statement scrolls (--p from statement.tsx). */
 @media (prefers-reduced-motion: no-preference) {
-  .statement-float { transform: translateY(calc((0.5 - var(--p, 0.5)) * var(--depth, 0px) * 2)); transition: transform 0.2s linear; }
+  .statement-float { transform: translateY(calc((0.5 - var(--p, 0.5)) * var(--depth, 0px) * 2)); }
 }
 
 /*

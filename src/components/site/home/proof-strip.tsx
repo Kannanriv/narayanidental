@@ -17,7 +17,7 @@ const initials = (name: string) =>
 export function ProofStrip({ items }: { items: ProofItem[] }) {
   if (!items.length) return null;
   return (
-    <ul className="grid overflow-hidden rounded-[1.5rem] border border-line/80 bg-white/80 shadow-soft backdrop-blur sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+    <ul className="grid overflow-hidden rounded-[1.5rem] border border-line/80 bg-white shadow-soft sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
       {items.map((item, i) => (
         <li key={item.kind} className={i > 0 ? "border-t border-line/80 sm:[&:nth-child(2)]:border-t-0 lg:border-l lg:border-t-0" : ""}>
           <div className="flex h-full items-center gap-3.5 px-5 py-4 sm:px-6 sm:py-5">{renderItem(item)}</div>

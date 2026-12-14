@@ -6,8 +6,12 @@ import { useEffect } from "react";
 export function HeaderScroll() {
   useEffect(() => {
     const root = document.documentElement;
+    let scrolled: boolean | null = null;
     const update = () => {
-      if (window.scrollY > 8) root.dataset.scrolled = "true";
+      const next = window.scrollY > 8;
+      if (next === scrolled) return;
+      scrolled = next;
+      if (next) root.dataset.scrolled = "true";
       else delete root.dataset.scrolled;
     };
     update();
