@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
-import { ScanLine } from "lucide-react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { ScanLine, TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type Part = string;
 type Pt = [x: number, y: number];
 /** Several points per part, as % of the picture. The lens selects the part with the nearest point. */
 export type LensZones = [Part, Pt[]][];
+/** A problem that only shows up on an X-ray: invisible on the photo, visible inside the lens. */
+export type LensFinding = { id: string; label: string; at: Pt };
 
 const nearest = (zones: LensZones, x: number, y: number): Part => {
   let best = zones[0]?.[0] ?? "";
@@ -26,9 +29,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const THRESHOLD = 4;
 
 /**
- * A round X-ray lens over the tooth picture. Drag it (or tap the picture) and the part under it is selected;
- * when the selection changes elsewhere the lens glides to that part. The picture leans towards the drag.
- * Everything moves by direct style writes, so dragging never re-renders React.
+ * An X-ray scanner over the tooth picture. Drag it (or tap the picture) and the part under it is selected;
+ * hidden problems that only an X-ray shows appear inside it, and are reported once found. When the selection
+ * changes elsewhere the scanner glides to that part. Moving it writes styles directly, so dragging never re-renders.
  */
 export function ToothLens({
   boxRef,
@@ -37,7 +40,9 @@ export function ToothLens({
   label,
   anchors,
   zones,
+  findings = [],
   onSelect,
+  onFind,
 }: {
   boxRef: RefObject<HTMLDivElement | null>;
   src: string;
@@ -45,15 +50,18 @@ export function ToothLens({
   label: string;
   anchors: Record<Part, Pt>;
   zones: LensZones;
+  findings?: LensFinding[];
   onSelect: (id: Part) => void;
+  onFind?: (id: string) => void;
 }) {
   const lensRef = useRef<HTMLDivElement>(null);
   const xrayRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ onSelect, selected, anchors, zones });
-  const st = useRef({ x: anchors[selected][0], y: anchors[selected][1], picked: selected as Part, dragging: false, raf: 0, still: false });
+  const [over, setOver] = useState<string | null>(null);
+  const live = useRef({ onSelect, onFind, selected, anchors, zones, findings });
+  const st = useRef({ x: anchors[selected][0], y: anchors[selected][1], picked: selected as Part, over: null as string | null, dragging: false, raf: 0, still: false });
 
   useEffect(() => {
-    live.current = { onSelect, selected, anchors, zones };
+    live.current = { onSelect, onFind, selected, anchors, zones, findings };
   });
 
   // Pointer handling and layout, attached once to the picture box.
@@ -65,16 +73,32 @@ export function ToothLens({
     const s = st.current;
     s.still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const place = (x: number, y: number) => {
+    const place = (x: number, y: number, moved = true) => {
       s.x = clamp(x, 6, 94);
       s.y = clamp(y, 6, 92);
       const W = box.offsetWidth;
       const H = box.offsetHeight;
       const L = lens.offsetWidth;
+      if (!W || !H || !L) return;
       lens.style.left = `${s.x}%`;
       lens.style.top = `${s.y}%`;
-      xray.style.backgroundSize = `${W}px ${H}px`;
-      xray.style.backgroundPosition = `${L / 2 - (s.x / 100) * W}px ${L / 2 - (s.y / 100) * H}px`;
+      // Low on the picture, the label goes above the lens so the hint bar never covers it.
+      lens.toggleAttribute("data-low", s.y > 62);
+      // The X-ray copy of the whole picture slides under the lens window.
+      xray.style.width = `${W}px`;
+      xray.style.height = `${H}px`;
+      xray.style.transform = `translate(${L / 2 - (s.x / 100) * W}px, ${L / 2 - (s.y / 100) * H}px)`;
+      // Is a hidden problem near the centre of the lens? Only asked when the lens moved, not on a resize.
+      if (!moved) return;
+      let hit: string | null = null;
+      for (const f of live.current.findings) {
+        if (Math.hypot(((f.at[0] - s.x) / 100) * W, ((f.at[1] - s.y) / 100) * H) < L * 0.3) hit = f.id;
+      }
+      if (hit !== s.over) {
+        s.over = hit;
+        setOver(hit);
+        if (hit) live.current.onFind?.(hit);
+      }
     };
     const pick = () => {
       const id = nearest(live.current.zones, s.x, s.y);
@@ -176,8 +200,8 @@ export function ToothLens({
       }
     };
 
-    place(s.x, s.y);
-    const ro = new ResizeObserver(() => place(s.x, s.y));
+    place(s.x, s.y, false);
+    const ro = new ResizeObserver(() => place(s.x, s.y, false));
     ro.observe(box);
     box.addEventListener("pointerdown", onDown);
     box.addEventListener("pointermove", onMove);
@@ -207,21 +231,54 @@ export function ToothLens({
     s.glideTo?.(selected);
   }, [selected]);
 
+  const found = findings.find((f) => f.id === over);
+
   return (
+    // Position is written by `place()` only (no style prop), so a re-render never snaps the lens back.
     <div
       ref={lensRef}
-      className="absolute z-[1] aspect-square w-[25cqw] min-w-24 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none [[data-dragging]_&]:cursor-grabbing"
-      style={{ left: `${anchors[selected][0]}%`, top: `${anchors[selected][1]}%` }}
+      className="absolute z-[1] aspect-square w-[27cqw] min-w-24 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none [[data-dragging]_&]:cursor-grabbing"
     >
-      <div className="absolute inset-0 overflow-hidden rounded-full bg-[#07111f] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.65)] ring-2 ring-white/90">
-        <div ref={xrayRef} aria-hidden className="absolute inset-0 bg-no-repeat [filter:grayscale(1)_contrast(1.7)_brightness(1.05)]" style={{ backgroundImage: `url(${src})` }} />
+      <div
+        className={cn(
+          "absolute inset-0 overflow-hidden rounded-full bg-[#07111f] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.65)] ring-2 transition-[box-shadow] duration-300",
+          found ? "ring-marigold shadow-[0_0_0_6px_rgb(224_136_74/0.3),0_18px_40px_-12px_rgb(0_0_0/0.65)]" : "ring-white/90",
+        )}
+      >
+        <div ref={xrayRef} aria-hidden className="absolute left-0 top-0">
+          <div className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat [filter:grayscale(1)_contrast(1.7)_brightness(1.05)]" style={{ backgroundImage: `url(${src})` }} />
+          {/* On an X-ray, decay and infection show as dark shadows: only visible through the lens. */}
+          {findings.map((f) => (
+            <span
+              key={f.id}
+              className="absolute aspect-square w-[9%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(0_0_0/0.95)_0%,rgb(0_0_0/0.75)_40%,transparent_72%)]"
+              style={{ left: `${f.at[0]}%`, top: `${f.at[1]}%` }}
+            >
+              <span
+                className={cn(
+                  "absolute -inset-[30%] rounded-full border-2 border-dashed border-marigold transition-opacity duration-300",
+                  over === f.id ? "opacity-100 motion-safe:animate-[spin_6s_linear_infinite]" : "opacity-0",
+                )}
+              />
+            </span>
+          ))}
+        </div>
         <div aria-hidden className="absolute inset-0 bg-[#5fb7ff] mix-blend-color opacity-60" />
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle,transparent_55%,rgb(0_20_40/0.55))]" />
         <div aria-hidden className="absolute inset-x-0 h-px bg-[#9fd6ff]/80 shadow-[0_0_10px_2px_rgb(120_200_255/0.7)] motion-safe:animate-[lensScan_2.4s_ease-in-out_infinite]" />
+        <span aria-hidden className="absolute left-1/2 top-2.5 -translate-x-1/2 text-[0.55rem] font-bold uppercase tracking-[0.2em] text-[#9fd6ff]/90">
+          X-ray
+        </span>
       </div>
-      <span aria-hidden className="pointer-events-none absolute left-1/2 top-full mt-2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink/90 px-2.5 py-1 text-[0.7rem] font-semibold text-white ring-1 ring-white/20">
-        <ScanLine className="size-3 text-[#9fd6ff]" />
-        {label}
+      <span
+        aria-live="polite"
+        className={cn(
+          "pointer-events-none absolute left-1/2 top-full mt-2 inline-flex -translate-x-1/2 [[data-low]_&]:bottom-full [[data-low]_&]:top-auto [[data-low]_&]:mb-2 [[data-low]_&]:mt-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.7rem] font-semibold ring-1 transition-colors",
+          found ? "bg-marigold text-ink ring-marigold" : "bg-ink/90 text-white ring-white/20",
+        )}
+      >
+        {found ? <TriangleAlert className="size-3" aria-hidden /> : <ScanLine className="size-3 text-[#9fd6ff]" aria-hidden />}
+        {found ? `Found: ${found.label}` : label}
       </span>
     </div>
   );
