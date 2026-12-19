@@ -12,7 +12,16 @@ import { Reveal } from "./reveal";
 /** Specialists: a big heading with arrows, then studio-style cards; one is raised (see doctor-cards.tsx). */
 export function DoctorCards({ doctors }: { doctors: WebsiteDoctor[] }) {
   if (!doctors.length) return null;
-  const list = doctors.slice(0, 4).map((d, i) => ({ id: d.id, name: doctorName(d), role: d.specialization, photo: doctorPhoto(d, i) }));
+  // Only what the cards show: never the consultation fee.
+  const list = doctors.slice(0, 4).map((d, i) => ({
+    id: d.id,
+    name: doctorName(d),
+    role: d.specialization,
+    photo: doctorPhoto(d, i),
+    qualifications: d.qualifications,
+    experienceYears: d.experienceYears,
+    bio: d.bio,
+  }));
   return (
     <section aria-labelledby="doctors-heading" className="overflow-x-clip py-20 sm:py-28">
       <div className="container-page">
