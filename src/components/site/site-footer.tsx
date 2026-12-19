@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
+import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { WhatsAppIcon } from "./whatsapp-icon";
 import { contactLinks, getSiteSettings, getWebsiteServices } from "@/server/site/queries";
 import { Wordmark } from "./site-header";
 
@@ -98,7 +99,7 @@ export async function SiteFooter() {
                 <span className="tabular">{settings.phone}</span>
               </a>
               <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-white">
-                <MessageCircle className="size-4 shrink-0 text-marigold" aria-hidden />
+                <WhatsAppIcon className="size-4 shrink-0 text-marigold" />
                 WhatsApp us
               </a>
               <a href={links.email} className="flex items-center gap-2.5 break-all hover:text-white">
@@ -146,9 +147,9 @@ export async function FloatingActions() {
         href={links.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-30 hidden size-14 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-lift transition-transform hover:scale-105 lg:inline-flex"
+        className="fixed bottom-6 right-6 z-30 hidden size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lift transition-transform hover:scale-105 lg:inline-flex"
       >
-        <MessageCircle className="size-6" aria-hidden />
+        <WhatsAppIcon className="size-8" />
         <span className="sr-only">Chat with us on WhatsApp</span>
       </a>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
@@ -161,9 +162,9 @@ export async function FloatingActions() {
             href={links.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex size-12 items-center justify-center rounded-full bg-[#1f8f4e] text-white"
+            className="inline-flex size-12 items-center justify-center rounded-full bg-[#25d366] text-white"
           >
-            <MessageCircle className="size-5" aria-hidden />
+            <WhatsAppIcon className="size-6" />
             <span className="sr-only">WhatsApp</span>
           </a>
           <Link href="/book" className="inline-flex h-12 items-center justify-center rounded-full bg-marigold font-semibold text-ink hover:bg-marigold-600">
