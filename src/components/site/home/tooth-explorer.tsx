@@ -8,6 +8,7 @@ import { Component, useEffect, useRef, useState, type KeyboardEvent, type ReactN
 import { ArrowRight, Rotate3d } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AccentText } from "./accent";
+import { useDragTilt } from "./drag-tilt";
 import { GUIDE_COPY, IMPLANT_PARTS, TOOTH_LAYERS, type ImplantPart, type ToothLayer } from "./guide-content";
 
 type Mode = "natural" | "implant";
@@ -134,6 +135,7 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
     setReady(false);
   };
   const photo = mode === "natural";
+  const { ref: tiltRef, handlers: tiltHandlers } = useDragTilt<HTMLDivElement>();
 
   const numbers: Record<string, string> = Object.fromEntries(parts.map((p, i) => [p.id, String(i + 1).padStart(2, "0")]));
   const index = parts.findIndex((p) => p.id === current.id);
@@ -201,9 +203,13 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
           </ul>
 
           {/* Model */}
-          <div ref={card} className="relative h-[24rem] [container-type:size] sm:h-[30rem] lg:h-full">
+          <div ref={card} className="relative h-[24rem] [container-type:size] [perspective:1100px] sm:h-[30rem] lg:h-full">
             {photo && (
-              <div className="absolute inset-0 m-auto aspect-[1285/1224] w-[min(100cqw,calc(96cqh*1285/1224))] [container-type:inline-size]">
+              <div
+                ref={tiltRef}
+                {...tiltHandlers}
+                className="absolute inset-0 m-auto aspect-[1285/1224] w-[min(100cqw,calc(96cqh*1285/1224))] cursor-grab touch-pan-y select-none [container-type:inline-size] [transform-style:preserve-3d] [will-change:transform] data-[dragging]:cursor-grabbing"
+              >
                 <Image
                   src={toothPhoto}
                   alt={T.photoAlt}
@@ -212,6 +218,10 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
                   placeholder="blur"
                   className="select-none object-contain [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_9%,#000_91%,transparent),linear-gradient(to_bottom,transparent,#000_5%,#000_93%,transparent)]"
                   draggable={false}
+                />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 opacity-[var(--glare,0)] mix-blend-soft-light transition-opacity duration-500 [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_9%,#000_91%,transparent),linear-gradient(to_bottom,transparent,#000_5%,#000_93%,transparent)] [background:radial-gradient(circle_at_var(--gx,50%)_var(--gy,50%),rgb(255_255_255/0.55),transparent_45%)]"
                 />
                 {TOOTH_LAYERS.map((l) => {
                   const on = selected === l.id;
