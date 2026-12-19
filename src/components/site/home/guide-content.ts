@@ -21,8 +21,10 @@ export const GUIDE_COPY = {
     happeningLabel: "What's usually happening",
     optionsLabel: "Your options",
     perSitting: "per sitting",
-    sittingsLabel: "How many sittings?",
+    sittingsLabel: "Time",
     hurtsLabel: "Does it hurt?",
+    stepLabels: ["The problem", "What we do", "The result"],
+    treatmentsLabel: "Treatments",
   },
   tooth: {
     heading: "Inside your *tooth*",
@@ -30,7 +32,7 @@ export const GUIDE_COPY = {
     naturalLabel: "Natural tooth",
     implantLabel: "Implant",
     partsLabel: "Parts of the tooth",
-    hintPhoto: "Drag the X-ray lens · tap a number",
+    hintPhoto: "X-ray scanner: drag it to see the implant inside the bone · tap a number",
     photoAlt: "Cut-away of a molar in the gum and jaw bone, showing enamel, dentine, pulp, root canals, gum and bone",
     photoAltImplant: "Cut-away of a dental implant in the jaw bone: crown, abutment and titanium post",
   },
@@ -57,6 +59,11 @@ export type Concern = {
   label: string;
   /** How the patient would say it. */
   say: string;
+  /** One plain line for the card. */
+  short: string;
+  /** Two short facts shown as chips. */
+  sittingsShort: string;
+  hurtsShort: string;
   happening: string;
   sittings: string;
   hurts: string;
@@ -69,6 +76,9 @@ export type Concern = {
 export const CONCERNS: Concern[] = [
   {
     id: "pain",
+    short: "Usually decay has reached the nerve. A root canal cleans it out and saves the tooth.",
+    sittingsShort: "Usually one sitting",
+    hurtsShort: "Numbed first: pressure, not pain",
     label: "Tooth pain",
     say: "My tooth hurts",
     happening:
@@ -82,6 +92,9 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "missing",
+    short: "A gap lets teeth drift and the bone shrink. An implant or bridge fills it and restores your bite.",
+    sittingsShort: "Two to four visits",
+    hurtsShort: "Numbed first, like a filling",
     label: "Missing tooth",
     say: "I've lost a tooth",
     happening:
@@ -96,6 +109,9 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "crooked",
+    short: "Teeth can be moved gently at almost any age, with clear aligners or braces.",
+    sittingsShort: "Twelve to twenty-four months",
+    hurtsShort: "Tender for a few days, then fine",
     label: "Crooked teeth",
     say: "My teeth are crooked",
     happening:
@@ -110,6 +126,9 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "checkup",
+    short: "Finds small problems while they are small, and removes the tartar brushing can't.",
+    sittingsShort: "Forty-five minutes, twice a year",
+    hurtsShort: "No, at most a little ticklish",
     label: "Check-up",
     say: "I'm due a check-up",
     happening:

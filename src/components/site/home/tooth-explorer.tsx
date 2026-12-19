@@ -5,10 +5,10 @@ import Link from "next/link";
 import implantPhoto from "@/assets/home/implant-anatomy.webp";
 import toothPhoto from "@/assets/home/tooth-anatomy.webp";
 import { useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AccentText } from "./accent";
-import { ToothLens, type LensZones } from "./tooth-lens";
+import { ToothLens, type LensFinding, type LensZones } from "./tooth-lens";
 import { GUIDE_COPY, IMPLANT_PARTS, TOOTH_LAYERS, type ImplantPart, type ToothLayer } from "./guide-content";
 
 type Mode = "natural" | "implant";
@@ -23,19 +23,24 @@ const DEFAULT: Record<Mode, PartId> = { natural: "pulp", implant: "post" };
  * our pins sit exactly on top, so the highlight follows the selection. `zones` are several points per part
  * that the X-ray lens uses to work out what it is over. `pin` is the pin width as % of the picture.
  */
-const PHOTOS: Record<Mode, { img: StaticImageData; alt: string; pin: number; pins: Record<string, Pt>; zones: LensZones }> = {
+const PHOTOS: Record<Mode, { img: StaticImageData; alt: string; pin: number; pins: Record<string, Pt>; zones: LensZones; findings?: LensFinding[] }> = {
   natural: {
     img: toothPhoto,
     alt: T.photoAlt,
-    pin: 4.7,
-    pins: { enamel: [23.77, 15.56], dentine: [29.31, 26.88], pulp: [39.3, 28.51], canals: [46.37, 56.51], gum: [66.3, 40.48], bone: [62.02, 66.67] },
+    pin: 6.2,
+    pins: { enamel: [18.78, 12.53], dentine: [26.15, 25.07], pulp: [39.44, 26.87], canals: [48.85, 57.89], gum: [75.36, 40.13], bone: [69.66, 69.14] },
     zones: [
-      ["enamel", [[24, 15], [32, 8], [45, 9], [56, 6], [61, 17], [27, 24]]],
-      ["dentine", [[29, 27], [36, 20], [50, 21], [31, 40], [51, 40], [36, 62], [50, 62]]],
-      ["pulp", [[39, 28], [45, 29], [42, 34]]],
-      ["canals", [[46, 56], [33, 55], [34, 68], [46, 70], [40, 48]]],
-      ["gum", [[66, 40], [77, 35], [16, 37], [21, 33], [56, 36]]],
-      ["bone", [[62, 67], [75, 58], [80, 80], [62, 86], [20, 60], [17, 80], [38, 82]]],
+      ["enamel", [[19.09, 11.91], [29.73, 4.16], [47.02, 5.26], [61.66, 1.94], [68.31, 14.12], [23.08, 21.88]]],
+      ["dentine", [[25.74, 25.2], [35.05, 17.45], [53.67, 18.56], [28.4, 39.6], [55.01, 39.6], [35.05, 63.97], [53.67, 63.97]]],
+      ["pulp", [[39.04, 26.31], [47.02, 27.42], [43.03, 32.96]]],
+      ["canals", [[48.35, 57.32], [31.06, 56.22], [32.39, 70.62], [48.35, 72.83], [40.37, 48.46]]],
+      ["gum", [[74.96, 39.6], [89.59, 34.06], [8.45, 36.28], [15.1, 31.85], [61.66, 35.17]]],
+      ["bone", [[69.64, 69.51], [86.93, 59.54], [93.58, 83.91], [69.64, 90.56], [13.77, 61.76], [9.78, 83.91], [37.71, 86.12]]],
+    ],
+    // Problems a mirror can't show: decay on the side of the crown, infection under a root tip.
+    findings: [
+      { id: "decay", label: "hidden decay", at: [63, 15] },
+      { id: "infection", label: "infection at the root tip", at: [48, 83] },
     ],
   },
   implant: {
@@ -61,9 +66,11 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
   const href = mode === "natural" ? layerLinks[current.id as ToothLayer["id"]] : undefined;
   const linkLabel = mode === "natural" ? TOOTH_LAYERS.find((l) => l.id === current.id)?.link?.label : undefined;
 
+  const [found, setFound] = useState<string[]>([]);
   const switchMode = (m: Mode) => {
     setMode(m);
     setSelected(DEFAULT[m]);
+    setFound([]);
   };
   const photoBox = useRef<HTMLDivElement>(null);
   const P = PHOTOS[mode];
@@ -150,7 +157,7 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
                 className="pointer-events-none select-none object-contain [filter:drop-shadow(0_28px_32px_rgb(0_0_0/0.45))]"
                 draggable={false}
               />
-              <ToothLens boxRef={photoBox} src={P.img.src} selected={current.id} label={current.name} anchors={P.pins} zones={P.zones} onSelect={(id) => setSelected(id as PartId)} />
+              <ToothLens boxRef={photoBox} src={P.img.src} selected={current.id} label={current.name} anchors={P.pins} zones={P.zones} findings={P.findings} onSelect={(id) => setSelected(id as PartId)} onFind={(id) => setFound((f) => (f.includes(id) ? f : [...f, id]))} />
               {parts.map((l) => {
                 const on = selected === l.id;
                 const [x, y] = P.pins[l.id];
@@ -173,9 +180,37 @@ export function ToothExplorer({ layerLinks }: { layerLinks: Partial<Record<Tooth
                 );
               })}
             </div>
-            <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/70 ring-1 ring-white/15">
-              {T.hintPhoto}
-            </span>
+            {P.findings ? (
+              <div
+                aria-live="polite"
+                className={cn(
+                  "pointer-events-none absolute inset-x-4 bottom-4 mx-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-xs ring-1 backdrop-blur-sm transition-colors duration-500 sm:text-[0.8rem]",
+                  found.length === P.findings.length ? "bg-success/25 text-white ring-success/50" : "bg-ink/70 text-white/80 ring-white/15",
+                )}
+              >
+                <ScanSearch className="size-5 shrink-0 text-[#9fd6ff]" aria-hidden />
+                <span className="min-w-0 flex-1 leading-snug">
+                  {found.length === P.findings.length ? (
+                    <>
+                      <strong className="font-semibold text-white">Both found.</strong> Neither shows in a mirror, which is why every check-up includes an X-ray.
+                    </>
+                  ) : (
+                    <>
+                      <strong className="font-semibold text-white">X-ray scanner:</strong> drag it over the tooth to find {P.findings.length} hidden problems.
+                    </>
+                  )}
+                </span>
+                <span className="flex shrink-0 items-center gap-1" aria-label={`${found.length} of ${P.findings.length} found`}>
+                  {P.findings.map((f) => (
+                    <span key={f.id} className={cn("size-2 rounded-full transition-colors", found.includes(f.id) ? "bg-marigold" : "bg-white/25")} />
+                  ))}
+                </span>
+              </div>
+            ) : (
+              <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/70 ring-1 ring-white/15">
+                {T.hintPhoto}
+              </span>
+            )}
           </div>
 
           {/* Index (phones and tablets) */}
