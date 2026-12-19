@@ -48,6 +48,11 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  /* The X-ray lens scan line on the tooth explorer. */
+  @keyframes lensScan {
+    0%, 100% { top: 18%; }
+    50% { top: 82%; }
+  }
 }
 
 @layer base {
