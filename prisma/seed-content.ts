@@ -29,8 +29,8 @@ export const CLINIC = {
     { day: "Monday – Saturday", time: "9:30 AM – 1:30 PM, 4:30 PM – 8:30 PM" },
     { day: "Sunday", time: "10:00 AM – 1:00 PM" },
   ],
-  heroTitle: "Painless dentistry, *done right*",
-  heroSubtitle: "Specialist root canals and implants in Hosur.",
+  heroTitle: "A better smile starts with *feeling better.*",
+  heroSubtitle: "Gentle, advanced dental care designed around your comfort, confidence, and lasting oral health.",
   heroImageUrl: null,
   aboutTitle: "A specialist clinic that still feels like your family dentist",
   aboutText: [
