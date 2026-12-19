@@ -4,6 +4,8 @@ export type WizardService = {
   category: string | null;
   tagline: string;
   durationMins: number;
+  /** Photo for the treatment tile (the service image, or a fallback by keyword). */
+  image: string;
 };
 
 export type WizardDoctor = { id: string; name: string; specialization: string; photoUrl: string | null };

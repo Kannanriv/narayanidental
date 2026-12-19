@@ -1,6 +1,7 @@
 import "server-only";
 import { getBookableDoctors, getBookableServices } from "@/server/appointments/service";
 import { contactLinks, getSiteSettings } from "@/server/site/queries";
+import { serviceFallbackImage } from "@/components/site/images";
 import type { WizardClinic, WizardDoctor, WizardService } from "./types";
 
 /** Serializable props for the booking wizard (services, doctors and clinic contact details). */
@@ -18,6 +19,7 @@ export async function loadWizardData(): Promise<{ services: WizardService[]; doc
       category: s.category?.name ?? null,
       tagline: s.tagline,
       durationMins: s.durationMins,
+      image: s.imageUrl || serviceFallbackImage(s),
     })),
     doctors: doctors
       .filter((d) => d.showOnWebsite)
