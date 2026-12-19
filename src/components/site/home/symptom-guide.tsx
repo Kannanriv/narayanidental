@@ -2,24 +2,29 @@
 
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, Clock3, FileText, HeartHandshake, Smile, Sparkles, Stethoscope, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock3, FileText, HeartHandshake, Smile, Sparkles, Stethoscope, Zap } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { durationLabel } from "@/components/site/service-bits";
 import { cn } from "@/lib/utils";
 import { AccentText } from "./accent";
 import { GUIDE_COPY, GUIDE_CTA } from "./guide-content";
-
-const T = GUIDE_COPY.symptoms;
 import type { ResolvedConcern } from "./guide";
 
+const T = GUIDE_COPY.symptoms;
 const ICONS = { Zap, Sparkles, Smile, Stethoscope } as const;
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
-/** "What brings you in?": pick how you feel, learn what's happening, your options and whether it hurts. */
+/**
+ * "What brings you in?": one card. A numbered rail of concerns on the left; on the right the
+ * patient's own words as the headline, what's going on, the treatment options as a list, and
+ * two answer tiles (sittings, pain) above the booking button.
+ */
 export function SymptomGuide({ concerns }: { concerns: ResolvedConcern[] }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const c = concerns[active];
   if (!c) return null;
+  const Icon = ICONS[c.icon];
 
   const onKey = (e: KeyboardEvent) => {
     const last = concerns.length - 1;
@@ -38,111 +43,155 @@ export function SymptomGuide({ concerns }: { concerns: ResolvedConcern[] }) {
   return (
     <section id="guide" aria-labelledby="guide-heading" className="scroll-mt-24 py-20 sm:py-28">
       <div className="container-page">
-        <div className="max-w-2xl">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <h2 id="guide-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl sm:leading-[1.04]">
             <AccentText text={T.heading} />
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            {T.intro}
-          </p>
+          <p className="max-w-md text-lg leading-relaxed text-ink-soft">{T.intro}</p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[18rem_1fr] lg:gap-10">
-          <div
-            role="tablist"
-            aria-label="What brings you in"
-            aria-orientation="vertical"
-            onKeyDown={onKey}
-            className="scrollbar-none -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
-          >
-            {concerns.map((x, i) => {
-              const I = ICONS[x.icon];
-              const selected = i === active;
-              return (
-                <button
-                  key={x.id}
-                  ref={(el) => {
-                    tabs.current[i] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`guide-tab-${x.id}`}
-                  aria-selected={selected}
-                  aria-controls="guide-panel"
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setActive(i)}
-                  className={cn(
-                    "group flex shrink-0 snap-start items-center gap-3 rounded-full border px-4 py-2.5 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peacock lg:rounded-2xl lg:px-5 lg:py-4",
-                    selected ? "border-peacock bg-peacock text-white shadow-lift" : "border-line bg-white text-ink hover:border-peacock/40 hover:bg-mist-2",
-                  )}
-                >
-                  <span className={cn("grid size-8 shrink-0 place-items-center rounded-full lg:size-10", selected ? "bg-white/15" : "bg-mist text-peacock")}>
-                    <I className="size-4 lg:size-5" aria-hidden />
-                  </span>
-                  <span className="leading-tight">
-                    <span className="block font-display text-[0.98rem] font-semibold lg:text-lg">{x.label}</span>
-                    <span className={cn("hidden text-sm lg:block", selected ? "text-white/75" : "text-muted")}>“{x.say}”</span>
-                  </span>
-                </button>
-              );
-            })}
+        <div className="mt-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[2rem] border border-line bg-white shadow-soft lg:grid-cols-[22rem_minmax(0,1fr)]">
+          {/* Rail */}
+          <div className="flex flex-col border-b border-line bg-mist-2 p-3 lg:border-b-0 lg:border-r lg:p-5">
+            <div
+              role="tablist"
+              aria-label="What brings you in"
+              aria-orientation="vertical"
+              onKeyDown={onKey}
+              className="scrollbar-none flex snap-x gap-2 overflow-x-auto lg:flex-col lg:overflow-visible"
+            >
+              {concerns.map((x, i) => {
+                const I = ICONS[x.icon];
+                const selected = i === active;
+                return (
+                  <button
+                    key={x.id}
+                    ref={(el) => {
+                      tabs.current[i] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`guide-tab-${x.id}`}
+                    aria-selected={selected}
+                    aria-controls="guide-panel"
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => setActive(i)}
+                    className={cn(
+                      "relative flex shrink-0 snap-start items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peacock lg:gap-4 lg:py-4",
+                      selected ? "bg-white text-ink shadow-soft ring-1 ring-line" : "text-ink-soft hover:bg-white/60",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-y-3 left-0 w-[3px] rounded-full bg-marigold transition-opacity duration-200",
+                        selected ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <span className={cn("hidden w-6 font-display text-sm font-semibold tabular-nums lg:block", selected ? "text-marigold-600" : "text-muted")}>
+                      {num(i)}
+                    </span>
+                    <span
+                      className={cn(
+                        "grid size-8 shrink-0 place-items-center rounded-full transition-colors lg:size-10",
+                        selected ? "bg-peacock text-white" : "bg-white text-peacock ring-1 ring-line",
+                      )}
+                    >
+                      <I className="size-4 lg:size-[1.1rem]" aria-hidden />
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block font-display text-[0.98rem] font-semibold text-ink lg:text-[1.05rem]">{x.label}</span>
+                      <span className="mt-0.5 hidden text-sm text-muted lg:block">“{x.say}”</span>
+                    </span>
+                    <ArrowRight
+                      aria-hidden
+                      className={cn(
+                        "ml-auto hidden size-4 shrink-0 text-peacock transition-all duration-200 lg:block",
+                        selected ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-auto hidden items-start gap-2.5 border-t border-line px-2 pt-5 text-sm leading-relaxed text-muted lg:flex">
+              <FileText className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />
+              {GUIDE_COPY.estimateNote}
+            </p>
           </div>
 
-          <div
-            id="guide-panel"
-            role="tabpanel"
-            aria-labelledby={`guide-tab-${c.id}`}
-            className="relative overflow-hidden rounded-[1.75rem] border border-line bg-white p-6 shadow-soft sm:p-10"
-          >
+          {/* Answer */}
+          <div id="guide-panel" role="tabpanel" aria-labelledby={`guide-tab-${c.id}`} className="p-6 sm:p-10 lg:p-12">
             <div key={c.id} className="motion-safe:animate-fade">
-              <p className="text-sm font-semibold text-lagoon">{T.happeningLabel}</p>
-              <p className="mt-2 max-w-2xl font-display text-xl leading-snug text-ink sm:text-[1.6rem] sm:leading-[1.3]">{c.happening}</p>
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1 text-sm font-semibold text-peacock">
+                  <Icon className="size-4" aria-hidden />
+                  {c.label}
+                </span>
+                <span className="font-display text-sm font-semibold tabular-nums text-muted">
+                  {num(active)} <span className="text-line">/</span> {num(concerns.length - 1)}
+                </span>
+              </div>
 
-              {c.options.length > 0 && (
-                <div className="mt-8">
-                  <p className="text-sm font-semibold text-lagoon">{T.optionsLabel}</p>
-                  <ul className="mt-3 flex flex-wrap gap-2.5">
-                    {c.options.map((o) => (
-                      <li key={o.id}>
-                        <Link
-                          href={`/services/${o.slug}`}
-                          className="group inline-flex items-center gap-2 rounded-full border border-line bg-mist-2 py-2 pl-4 pr-3 text-[0.95rem] font-semibold text-ink transition-colors hover:border-peacock/40 hover:bg-white"
-                        >
-                          {o.name}
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
-                            <Clock3 className="size-3.5" aria-hidden />
-                            {durationLabel(o.durationMins)} {T.perSitting}
-                          </span>
-                          <ArrowRight className="size-4 text-peacock transition-transform group-hover:translate-x-0.5" aria-hidden />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <p className="mt-6 font-display text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.5rem] sm:leading-[1.1]">
+                “{c.say}”
+              </p>
 
-              <dl className="mt-8 grid gap-6 border-t border-line pt-7 sm:grid-cols-2">
-                <div className="flex gap-3">
-                  <Clock3 className="mt-0.5 size-5 shrink-0 text-peacock" aria-hidden />
-                  <div>
-                    <dt className="font-semibold text-ink">{T.sittingsLabel}</dt>
-                    <dd className="mt-1 leading-relaxed text-ink-soft">{c.sittings}</dd>
-                  </div>
+              <div className="mt-6 grid gap-8 xl:grid-cols-[1fr_17rem] xl:gap-12">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.12em] text-lagoon">{T.happeningLabel}</p>
+                  <p className="mt-3 max-w-xl text-[1.05rem] leading-relaxed text-ink-soft sm:text-lg">{c.happening}</p>
                 </div>
-                <div className="flex gap-3">
-                  <HeartHandshake className="mt-0.5 size-5 shrink-0 text-peacock" aria-hidden />
+
+                {c.options.length > 0 && (
                   <div>
-                    <dt className="font-semibold text-ink">{T.hurtsLabel}</dt>
-                    <dd className="mt-1 leading-relaxed text-ink-soft">{c.hurts}</dd>
+                    <p className="text-sm font-semibold uppercase tracking-[0.12em] text-lagoon">{T.optionsLabel}</p>
+                    <ul className="mt-2 divide-y divide-line">
+                      {c.options.map((o) => (
+                        <li key={o.id}>
+                          <Link href={`/services/${o.slug}`} className="group flex items-center gap-3 py-3">
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-semibold text-ink group-hover:text-peacock">{o.name}</span>
+                              <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted">
+                                <Clock3 className="size-3.5" aria-hidden />
+                                {durationLabel(o.durationMins)} {T.perSitting}
+                              </span>
+                            </span>
+                            <span className="grid size-8 shrink-0 place-items-center rounded-full ring-1 ring-line transition-colors group-hover:bg-peacock group-hover:text-white group-hover:ring-peacock">
+                              <ArrowUpRight className="size-4" aria-hidden />
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                )}
+              </div>
+
+              <dl className="mt-8 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-mist-2 p-5">
+                  <dt className="flex items-center gap-2 font-semibold text-ink">
+                    <Clock3 className="size-[1.1rem] text-peacock" aria-hidden />
+                    {T.sittingsLabel}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-ink-soft">{c.sittings}</dd>
+                </div>
+                <div className="rounded-2xl bg-mist-2 p-5">
+                  <dt className="flex items-center gap-2 font-semibold text-ink">
+                    <HeartHandshake className="size-[1.1rem] text-peacock" aria-hidden />
+                    {T.hurtsLabel}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-ink-soft">{c.hurts}</dd>
                 </div>
               </dl>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link href={c.bookHref} className={buttonClass("accent", "lg")}>
                   {GUIDE_CTA}
+                  <ArrowRight className="size-4" aria-hidden />
                 </Link>
-                <span className="inline-flex items-center gap-2 text-sm text-muted">
+                <span className="inline-flex items-center gap-2 text-sm text-muted lg:hidden">
                   <FileText className="size-4" aria-hidden />
                   {GUIDE_COPY.estimateNote}
                 </span>
