@@ -738,7 +738,7 @@ export const FAQS: Array<{ question: string; answer: string; service?: string }>
 
 // ───────────────────────────── Gallery ─────────────────────────────
 
-export const GALLERY = [
+export const GALLERY: { title: string; category: string; image: string; after?: string }[] = [
   { title: "Reception and waiting area", category: "Clinic", image: "1629909615184-74f495363b67" },
   { title: "Chair 1, our endodontic suite", category: "Clinic", image: "1629909613654-28e377c37b09" },
   { title: "Treatment room with overhead light", category: "Clinic", image: "1445527815219-ecbfec67492e" },
@@ -747,18 +747,8 @@ export const GALLERY = [
   { title: "Intraoral digital scanning", category: "Equipment", image: "1600170311833-c2cf5280ce49" },
   { title: "Dr. Narayani working under magnification", category: "Team", image: "1588776813677-77aaf5595b83" },
   { title: "Our team with a patient after treatment", category: "Team", image: "1606811841689-23dfddce3e95" },
-  {
-    title: "Whitening, six shades brighter in one visit",
-    category: "Before & After",
-    image: "1606811971618-4486d14f3f99",
-    after: "1607990281513-2c110a25bd8c",
-  },
-  {
-    title: "Smile design with four porcelain veneers",
-    category: "Before & After",
-    image: "1606265752439-1f18756aa5fc",
-    after: "1494790108377-be9c29b29330",
-  },
+  // No demo before/after pairs: stock photos of two different people would mislead patients.
+  // The clinic adds real pairs (same patient, same angle, with consent) in Admin > Gallery.
 ];
 
 // ───────────────────────────── Videos ─────────────────────────────
