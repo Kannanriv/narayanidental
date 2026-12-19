@@ -38,9 +38,19 @@ export const GUIDE_COPY = {
     scene3dImplant: "3D cut-away of a dental implant: crown, abutment and titanium post in the jaw bone",
   },
   compare: {
-    heading: "Compare your *options*",
-    intro: "Honest trade-offs, side by side. Your specialist will recommend what suits your mouth.",
+    eyebrow: "Not sure what you need?",
+    heading: "Find the option that *fits you*",
+    intro: "Pick your situation. See every honest option side by side, and what life looks like after each one.",
+    bestForLabel: "Best for",
+    detailOpen: "Compare every detail",
+    detailClose: "Hide the full comparison",
+    learnMore: "How it works",
     footer: "No two mouths are the same. Your specialist recommends what suits you, with a written estimate.",
+    trust: [
+      "A written estimate before any treatment",
+      "Every option explained by a specialist",
+      "Take your time. Decide at home if you like",
+    ],
   },
 } as const;
 
@@ -181,31 +191,59 @@ export const IMPLANT_PARTS: ImplantPart[] = [
 ];
 
 export type Comparison = {
-  id: "missing" | "infected";
+  id: "missing" | "infected" | "crooked" | "stained";
+  /** Short tab label: the patient's situation. */
   tab: string;
+  icon: "Sparkles" | "Zap" | "Smile" | "Sun";
+  /** The headline that greets the patient for this situation. Wrap a phrase in *asterisks* for the accent. */
+  hook: string;
   title: string;
-  options: { name: string; hints: string[] }[];
+  options: {
+    name: string;
+    /** One line on what it is, in plain words. */
+    tagline: string;
+    /** Who it usually suits. */
+    bestFor: string;
+    /** Optional factual highlight. At most one per situation. */
+    badge?: string;
+    hints: string[];
+  }[];
+  /** The full side-by-side detail. The first three rows also show on the option cards. */
   rows: { label: string; values: string[] }[];
 };
 
 export const COMPARISONS: Comparison[] = [
   {
     id: "missing",
-    tab: "Replacing a missing tooth",
+    tab: "Missing tooth",
+    icon: "Sparkles",
+    hook: "Lost a tooth? *Smile and chew* with confidence again.",
     title: "Implant, bridge or denture?",
     options: [
-      { name: "Implant", hints: ["dental-implant", "implant"] },
-      { name: "Bridge", hints: ["bridge"] },
-      { name: "Removable denture", hints: ["denture"] },
+      {
+        name: "Implant",
+        tagline: "A new root and tooth that stands on its own.",
+        bestFor: "One or more missing teeth, with healthy gums and enough bone.",
+        badge: "Closest to a natural tooth",
+        hints: ["dental-implant", "implant"],
+      },
+      {
+        name: "Bridge",
+        tagline: "A fixed tooth held by the teeth either side of the gap.",
+        bestFor: "When the teeth beside the gap already need crowns.",
+        hints: ["bridge"],
+      },
+      {
+        name: "Removable denture",
+        tagline: "A plate that replaces one tooth or many, and comes out to clean.",
+        bestFor: "Several missing teeth, or when surgery isn't right for you.",
+        hints: ["denture"],
+      },
     ],
     rows: [
       {
         label: "How long it lasts",
         values: ["Many years, often decades, with good care", "Usually ten to fifteen years with good care", "Usually five to eight years before it needs remaking"],
-      },
-      {
-        label: "Effect on neighbouring teeth",
-        values: ["None. It stands on its own", "The teeth either side are shaped to hold it", "Clasps rest on nearby teeth"],
       },
       {
         label: "Sittings",
@@ -216,6 +254,10 @@ export const COMPARISONS: Comparison[] = [
         values: ["Fixed, and closest to a natural tooth", "Fixed and comfortable", "Removable. Takes a few weeks to get used to"],
       },
       {
+        label: "Effect on neighbouring teeth",
+        values: ["None. It stands on its own", "The teeth either side are shaped to hold it", "Clasps rest on nearby teeth"],
+      },
+      {
         label: "Care",
         values: ["Brush and floss as normal", "Brush, and clean under it with a floss threader", "Take it out to clean it every day"],
       },
@@ -223,20 +265,29 @@ export const COMPARISONS: Comparison[] = [
   },
   {
     id: "infected",
-    tab: "A badly infected tooth",
+    tab: "Infected tooth",
+    icon: "Zap",
+    hook: "Toothache keeping you up? Your tooth can *very often be saved.*",
     title: "Save the tooth or remove it?",
     options: [
-      { name: "Save it: root canal and crown", hints: ["root-canal", "root canal"] },
-      { name: "Remove it", hints: ["extraction"] },
+      {
+        name: "Save it: root canal and crown",
+        tagline: "Clean out the infection, seal the tooth and keep it.",
+        bestFor: "Most infected teeth with enough healthy tooth left.",
+        badge: "Keeps your own tooth",
+        hints: ["root-canal", "root canal"],
+      },
+      {
+        name: "Remove it",
+        tagline: "Take the tooth out, then plan how to fill the gap.",
+        bestFor: "A tooth cracked below the gum or too broken to rebuild.",
+        hints: ["extraction"],
+      },
     ],
     rows: [
       {
         label: "How long it lasts",
         values: ["A saved tooth can last a lifetime with good care", "The tooth is gone, and the gap needs replacing to protect your bite"],
-      },
-      {
-        label: "Effect on neighbouring teeth",
-        values: ["None. Your own tooth stays in place", "Neighbouring teeth slowly drift into the gap"],
       },
       {
         label: "Sittings",
@@ -247,8 +298,106 @@ export const COMPARISONS: Comparison[] = [
         values: ["Your natural tooth, with normal biting feel", "Quick relief, but a gap until it is replaced"],
       },
       {
+        label: "Effect on neighbouring teeth",
+        values: ["None. Your own tooth stays in place", "Neighbouring teeth slowly drift into the gap"],
+      },
+      {
         label: "Care",
         values: ["Brush and floss as normal", "Gentle care while the socket heals, then care for the replacement"],
+      },
+    ],
+  },
+  {
+    id: "crooked",
+    tab: "Crooked teeth",
+    icon: "Smile",
+    hook: "Straighter teeth, *at any age.*",
+    title: "Clear aligners or braces?",
+    options: [
+      {
+        name: "Clear aligners",
+        tagline: "Clear, removable trays that move your teeth step by step.",
+        bestFor: "Teens and adults with mild to moderate crowding or gaps.",
+        badge: "Barely noticeable",
+        hints: ["clear-aligner", "aligner"],
+      },
+      {
+        name: "Braces",
+        tagline: "Fixed brackets that can handle almost any bite.",
+        bestFor: "Complex bites, and children who may forget to wear trays.",
+        hints: ["braces", "brace"],
+      },
+    ],
+    rows: [
+      {
+        label: "How it looks",
+        values: ["Clear trays that most people won't notice", "Visible brackets. Tooth-coloured ones blend in more"],
+      },
+      {
+        label: "Treatment time",
+        values: ["Usually twelve to eighteen months", "Usually eighteen to twenty-four months"],
+      },
+      {
+        label: "Visits",
+        values: ["A short review every six to eight weeks", "An adjustment every four to six weeks"],
+      },
+      {
+        label: "Eating",
+        values: ["Take the trays out and eat what you like", "Avoid hard and sticky food"],
+      },
+      {
+        label: "Care",
+        values: ["Wear them twenty to twenty-two hours a day and clean them daily", "Brush carefully around the brackets"],
+      },
+    ],
+  },
+  {
+    id: "stained",
+    tab: "Stained teeth",
+    icon: "Sun",
+    hook: "A brighter smile, *often in one visit.*",
+    title: "Cleaning, whitening or veneers?",
+    options: [
+      {
+        name: "Scaling & polishing",
+        tagline: "A deep professional clean that lifts surface stains.",
+        bestFor: "Tea, coffee and tobacco stains, and hardened tartar.",
+        hints: ["scaling", "clean"],
+      },
+      {
+        name: "Teeth whitening",
+        tagline: "Lightens the natural colour of your teeth.",
+        bestFor: "Healthy teeth that have yellowed over the years.",
+        badge: "No drilling",
+        hints: ["teeth-whitening", "whitening"],
+      },
+      {
+        name: "Veneers",
+        tagline: "Thin porcelain shells that reshape the front of your smile.",
+        bestFor: "Chips, small gaps and stains that whitening can't fix.",
+        hints: ["veneer", "smile-design"],
+      },
+    ],
+    rows: [
+      {
+        label: "What it changes",
+        values: ["Removes surface stains and tartar", "Lightens your teeth by several shades", "Colour, shape and small gaps"],
+      },
+      {
+        label: "Sittings",
+        values: ["One visit of about forty-five minutes", "One or two visits", "Usually two or three visits"],
+      },
+      {
+        label: "How long it lasts",
+        values: ["Until stains build up again. Most people come back every six months", "Often one to three years, longer if you cut down on tea, coffee and tobacco", "Often ten years or more with good care"],
+      },
+      {
+        label: "Effect on your teeth",
+        values: ["None. Gentle cleaning only", "None to the tooth itself. Teeth may feel sensitive for a day or two", "A thin layer of enamel is usually shaped first"],
+      },
+      {
+        label: "Care",
+        values: ["Brush and floss as normal", "Avoid strongly coloured food and drink for two days", "Brush and floss as normal, and avoid biting very hard things"],
       },
     ],
   },

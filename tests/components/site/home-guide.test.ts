@@ -109,8 +109,22 @@ describe("guide content", () => {
   });
 
   it("gives every comparison row one value per option", () => {
-    expect(COMPARISONS.map((c) => c.id)).toEqual(["missing", "infected"]);
+    expect(COMPARISONS.map((c) => c.id)).toEqual(["missing", "infected", "crooked", "stained"]);
     for (const c of COMPARISONS) for (const row of c.rows) expect(row.values).toHaveLength(c.options.length);
+  });
+
+  it("gives every comparison a hook and every option a pitch and who it suits", () => {
+    for (const c of COMPARISONS) {
+      expect(c.hook.trim()).not.toBe("");
+      expect(c.options.length).toBeGreaterThanOrEqual(2);
+      for (const o of c.options) {
+        expect(o.tagline.trim()).not.toBe("");
+        expect(o.bestFor.trim()).not.toBe("");
+      }
+      // At most one option per situation wears a badge, so the highlight means something.
+      expect(c.options.filter((o) => o.badge).length).toBeLessThanOrEqual(1);
+    }
+    expect(GUIDE_COPY.compare.trust).toHaveLength(3);
   });
 
   it("has five visit steps", () => {
