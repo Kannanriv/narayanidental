@@ -1,7 +1,17 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image, { type StaticImageData } from "next/image";
 import { Check } from "lucide-react";
+import rct0 from "@/assets/home/rct/rct-0.webp";
+import rct1 from "@/assets/home/rct/rct-1.webp";
+import rct2 from "@/assets/home/rct/rct-2.webp";
+import rct3 from "@/assets/home/rct/rct-3.webp";
+import rct4 from "@/assets/home/rct/rct-4.webp";
+import rct5 from "@/assets/home/rct/rct-5.webp";
+import rct6 from "@/assets/home/rct/rct-6.webp";
+import rct7 from "@/assets/home/rct/rct-7.webp";
+import rct8 from "@/assets/home/rct/rct-8.webp";
 import { cn } from "@/lib/utils";
 
 type StoryId = "pain" | "missing" | "crooked" | "checkup";
@@ -25,9 +35,6 @@ const C = {
 
 const TOOTH =
   "M30 22C30 9 45 5 52 11C56 14 64 14 68 11C75 5 90 9 90 22C90 42 88 58 86 68L81 118C80 126 71 126 70 118L65 82C63 76 57 76 55 82L50 118C49 126 40 126 39 118L34 68C32 58 30 42 30 22Z";
-const PULP =
-  "M47 34Q60 28 73 34L72 56Q70 62 73 70L76 112L73 113L67 74Q62 66 60 66Q58 66 53 74L47 113L44 112L47 70Q50 62 48 56Z";
-
 function Gum({ gap = false }: { gap?: boolean }) {
   return (
     <>
@@ -88,52 +95,7 @@ function FrontTeeth({ tilt, dy, tray = false }: { tilt: [number, number, number,
   );
 }
 
-const STORIES: Record<StoryId, { caption: string; art: ReactNode }[]> = {
-  pain: [
-    {
-      caption: "Decay reaches the nerve",
-      art: (
-        <>
-          <Gum />
-          <Tooth>
-            <path d={PULP} fill={C.pulp} className="motion-safe:animate-pulse" />
-            <path d="M58 12Q66 10 68 18Q70 28 64 36Q58 30 56 22Q54 16 58 12Z" fill={C.decay} />
-          </Tooth>
-          <path d="M100 30l-6 6h6l-6 7" fill="none" stroke={C.pulp} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M16 34l6 5h-6l6 6" fill="none" stroke={C.pulp} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      ),
-    },
-    {
-      caption: "Infection cleaned out",
-      art: (
-        <>
-          <Gum />
-          <Tooth>
-            <path d={PULP} fill="#fff" stroke={C.toothLine} strokeWidth={1.2} strokeDasharray="3 2.5" />
-          </Tooth>
-          <path d="M60 2V48" stroke={C.metalLine} strokeWidth={2.2} strokeLinecap="round" />
-          <path d="M60 2V14" stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
-          <circle cx={44} cy={20} r={2.5} fill="#bfe3ff" />
-          <circle cx={78} cy={24} r={3} fill="#bfe3ff" />
-          <circle cx={70} cy={14} r={2} fill="#bfe3ff" />
-        </>
-      ),
-    },
-    {
-      caption: "Sealed — your tooth is saved",
-      art: (
-        <>
-          <Gum />
-          <Tooth>
-            <path d={PULP} fill={C.fill} fillOpacity={0.85} />
-            <path d="M52 12Q60 9 68 12L67 30Q60 33 53 30Z" fill="#e8eef7" stroke={C.toothLine} strokeWidth={1} />
-          </Tooth>
-          <Badge />
-        </>
-      ),
-    },
-  ],
+const STORIES: Partial<Record<StoryId, { caption: string; art: ReactNode }[]>> = {
   missing: [
     {
       caption: "A gap where a tooth was",
@@ -236,25 +198,55 @@ const STORIES: Record<StoryId, { caption: string; art: ReactNode }[]> = {
 
 
 /**
+ * A photoreal root canal, frame by frame: same tooth, camera and light throughout
+ * (the clinic's own 3D render sequence).
+ */
+const RCT: [StaticImageData, string][] = [
+  [rct0, "Decay has reached the nerve"],
+  [rct1, "A small opening is made"],
+  [rct2, "The infected pulp is removed"],
+  [rct3, "Each canal is cleaned to the tip"],
+  [rct4, "Clean, empty canals"],
+  [rct5, "Rinsed and disinfected"],
+  [rct6, "Canals filled and sealed"],
+  [rct7, "The core is built back up"],
+  [rct8, "Crowned. Your tooth is saved"],
+];
+
+type Frame = { caption: string; step: number; ms: number; art?: ReactNode; img?: StaticImageData };
+
+const framesFor = (id: StoryId): Frame[] =>
+  id === "pain"
+    ? RCT.map(([img, caption], i) => ({ img, caption, step: i === 0 ? 0 : i === RCT.length - 1 ? 2 : 1, ms: i === 0 || i === RCT.length - 1 ? 2800 : 1500 }))
+    : (STORIES[id] ?? []).map((f, i) => ({ ...f, step: i, ms: 3400 }));
+
+/**
  * One large picture that plays the story for a concern: the problem, what we do, the result.
  * It plays on its own (progress bars like a story), pauses while hovered, and can be tapped,
  * swiped or arrowed through; once the visitor takes over, it stays where they put it.
  */
 export function CareStory({ id, labels }: { id: StoryId; labels: readonly string[] }) {
-  const frames = STORIES[id];
-  const [step, setStep] = useState(0);
+  const frames = framesFor(id);
+  const [at, setAt] = useState(0);
   const [held, setHeld] = useState(false);
   const x0 = useRef<number | null>(null);
-  const last = frames.length - 1;
+  const f = frames[at] ?? frames[0];
+  const photo = !!f.img;
+  const lastStep = labels.length - 1;
 
   const go = (i: number) => {
     setHeld(true);
-    setStep(Math.max(0, Math.min(last, i)));
+    setAt(Math.max(0, Math.min(frames.length - 1, i)));
   };
 
   return (
     <figure
-      className="group relative flex h-full touch-pan-y select-none flex-col overflow-hidden rounded-[1.75rem] bg-[radial-gradient(70%_60%_at_50%_55%,#ffffff,transparent_70%),linear-gradient(160deg,#eef1f7,#e4e8f1)] p-5 sm:p-7"
+      className={cn(
+        "group relative flex h-full touch-pan-y select-none flex-col overflow-hidden rounded-[1.75rem] p-5 sm:p-7",
+        photo
+          ? "bg-[radial-gradient(80%_70%_at_50%_50%,#1f2433,#111623)]"
+          : "bg-[radial-gradient(70%_60%_at_50%_55%,#ffffff,transparent_70%),linear-gradient(160deg,#eef1f7,#e4e8f1)]",
+      )}
       onPointerDown={(e) => {
         x0.current = e.clientX;
       }}
@@ -262,39 +254,56 @@ export function CareStory({ id, labels }: { id: StoryId; labels: readonly string
         if (x0.current === null) return;
         const dx = e.clientX - x0.current;
         x0.current = null;
-        if (Math.abs(dx) > 40) go(step + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
       }}
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") go(step + 1);
-        if (e.key === "ArrowLeft") go(step - 1);
+        if (e.key === "ArrowRight") go(at + 1);
+        if (e.key === "ArrowLeft") go(at - 1);
       }}
     >
-      {/* Story bars */}
-      <div className="flex gap-2" role="group" aria-label="Steps">
+      {/* Story bars: one per step; a step with several frames fills in parts. */}
+      <div className="relative z-[1] flex gap-2" role="group" aria-label="Steps">
         {labels.map((label, i) => {
-          const done = i < step || (held && i === step);
-          const playing = !held && i === step;
-          const result = i === last;
+          const ks = frames.flatMap((x, k) => (x.step === i ? [k] : []));
+          const pos = ks.indexOf(at);
+          const from = i < f.step ? 1 : i > f.step ? 0 : pos / ks.length;
+          const to = i < f.step ? 1 : i > f.step ? 0 : (pos + 1) / ks.length;
+          const playing = !held && i === f.step;
           return (
             <button
               key={label}
               type="button"
-              onClick={() => go(i)}
-              aria-current={i === step ? "step" : undefined}
-              className="min-w-0 flex-1 rounded-lg pb-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peacock"
+              onClick={() => go(ks[0] ?? 0)}
+              aria-current={i === f.step ? "step" : undefined}
+              className="min-w-0 flex-1 rounded-lg pb-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold"
             >
-              <span className="relative block h-1 overflow-hidden rounded-full bg-ink/10">
+              <span className={cn("relative block h-1 overflow-hidden rounded-full", photo ? "bg-white/15" : "bg-ink/10")}>
                 <span
-                  key={`${id}-${step}-${held}`}
-                  onAnimationEnd={() => setStep((s) => (s === last ? 0 : s + 1))}
+                  key={`${id}-${at}-${held}`}
+                  onAnimationEnd={() => setAt((a) => (a + 1) % frames.length)}
+                  style={
+                    {
+                      "--a": from,
+                      "--b": to,
+                      transform: `scaleX(${playing ? from : to})`,
+                      animationDuration: `${f.ms}ms`,
+                      animationTimingFunction: "linear",
+                      animationFillMode: "forwards",
+                    } as CSSProperties
+                  }
                   className={cn(
-                    "absolute inset-0 origin-left rounded-full",
-                    result ? "bg-success" : "bg-marigold",
-                    done ? "scale-x-100" : playing ? "scale-x-0 motion-safe:animate-[storyFill_3.4s_linear_forwards] motion-reduce:scale-x-100 group-hover:[animation-play-state:paused]" : "scale-x-0",
+                    "absolute inset-0 origin-left rounded-full group-hover:[animation-play-state:paused]",
+                    i === lastStep ? "bg-success" : "bg-marigold",
+                    playing && "motion-safe:[animation-name:storyFill]",
                   )}
                 />
               </span>
-              <span className={cn("mt-2.5 block truncate text-[0.7rem] font-semibold uppercase tracking-[0.12em] transition-colors sm:text-xs", i === step ? "text-ink" : "text-muted")}>
+              <span
+                className={cn(
+                  "mt-2.5 block truncate text-[0.7rem] font-semibold uppercase tracking-[0.12em] transition-colors sm:text-xs",
+                  i === f.step ? (photo ? "text-white" : "text-ink") : photo ? "text-white/45" : "text-muted",
+                )}
+              >
                 {label}
               </span>
             </button>
@@ -303,35 +312,62 @@ export function CareStory({ id, labels }: { id: StoryId; labels: readonly string
       </div>
 
       {/* The picture: all frames stacked, crossfading */}
-      <div className="relative mx-auto my-4 aspect-[120/140] w-full max-w-[13rem] flex-1 sm:my-6 sm:max-w-[16rem]">
-        <div aria-hidden className="absolute inset-x-[4%] bottom-[2%] h-[10%] rounded-[50%] bg-ink/10 blur-md" />
-        {frames.map((f, i) => (
-          <svg
-            key={f.caption}
-            viewBox="0 0 120 140"
-            aria-hidden
-            className={cn(
-              "absolute inset-0 size-full transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] [filter:drop-shadow(0_14px_18px_rgb(28_39_64/0.18))]",
-              i === step ? "scale-100 opacity-100" : i < step ? "-translate-x-6 scale-95 opacity-0" : "translate-x-6 scale-95 opacity-0",
+      {photo ? (
+        <div className="grid flex-1 place-items-center py-4 sm:py-6">
+          <div className="relative aspect-[504/334] w-full [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
+            {frames.map((x, k) =>
+              x.img ? (
+                <Image
+                  key={x.caption}
+                  src={x.img}
+                  alt=""
+                  aria-hidden
+                  fill
+                  sizes="(min-width: 1024px) 34rem, 92vw"
+                  className={cn("object-cover transition-opacity duration-700 ease-out", k === at ? "opacity-100" : "opacity-0")}
+                  draggable={false}
+                />
+              ) : null,
             )}
-          >
-            <defs>
-              <clipPath id={`care-${id}-${i}`}>
-                <rect width={120} height={140} rx={18} />
-              </clipPath>
-            </defs>
-            <g clipPath={`url(#care-${id}-${i})`}>{f.art}</g>
-          </svg>
-        ))}
-      </div>
+          </div>
+        </div>
+      ) : (
+        <div className="relative mx-auto my-4 aspect-[120/140] w-full max-w-[13rem] flex-1 sm:my-6 sm:max-w-[16rem]">
+          <div aria-hidden className="absolute inset-x-[4%] bottom-[2%] h-[10%] rounded-[50%] bg-ink/10 blur-md" />
+          {frames.map((x, k) => (
+            <svg
+              key={x.caption}
+              viewBox="0 0 120 140"
+              aria-hidden
+              className={cn(
+                "absolute inset-0 size-full transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] [filter:drop-shadow(0_14px_18px_rgb(28_39_64/0.18))]",
+                k === at ? "scale-100 opacity-100" : k < at ? "-translate-x-6 scale-95 opacity-0" : "translate-x-6 scale-95 opacity-0",
+              )}
+            >
+              <defs>
+                <clipPath id={`care-${id}-${k}`}>
+                  <rect width={120} height={140} rx={18} />
+                </clipPath>
+              </defs>
+              <g clipPath={`url(#care-${id}-${k})`}>{x.art}</g>
+            </svg>
+          ))}
+        </div>
+      )}
 
-      <figcaption aria-live="polite" className="flex items-center justify-center gap-2 text-center font-display text-lg font-semibold tracking-[-0.01em] text-ink sm:text-xl">
-        {step === last && (
+      <figcaption
+        aria-live="polite"
+        className={cn(
+          "flex items-center justify-center gap-2 text-center font-display text-lg font-semibold tracking-[-0.01em] sm:text-xl",
+          photo ? "text-white" : "text-ink",
+        )}
+      >
+        {f.step === lastStep && (
           <span className="grid size-6 place-items-center rounded-full bg-success text-white">
             <Check className="size-3.5" strokeWidth={3} aria-hidden />
           </span>
         )}
-        {frames[step].caption}
+        {f.caption}
       </figcaption>
     </figure>
   );
