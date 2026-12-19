@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { SiteSettings } from "@/server/site/queries";
-import heroSmile from "@/assets/hero-smile.jpg";
+import heroSmile from "@/assets/hero-dentist.jpg";
 import { AccentText } from "./accent";
 import type { ProofItem } from "./proof";
 import { ProofStrip } from "./proof-strip";
@@ -33,13 +33,13 @@ export function Hero({
         <div className="absolute inset-0 -z-20 lg:left-[16%] lg:[mask-image:linear-gradient(90deg,transparent,#000_24%)]">
           <Image
             src={custom || heroSmile}
-            alt="A patient smiling in the dental chair"
+            alt="A smiling patient in the dental chair while the dentist checks her teeth"
             fill
             priority
             quality={90}
             sizes="(orientation: portrait) 100vh, 100vw"
             placeholder={custom ? "empty" : "blur"}
-            className="object-cover object-[53%_40%] motion-safe:animate-[heroPhoto_2.4s_cubic-bezier(0.2,0.7,0.1,1)_both] sm:object-[70%_45%] lg:object-[60%_45%]"
+            className="object-cover object-[71%_35%] motion-safe:animate-[heroPhoto_2.4s_cubic-bezier(0.2,0.7,0.1,1)_both] sm:object-[78%_40%] lg:object-[85%_40%]"
           />
         </div>
         {/* Grade: dark from the left and the bottom so white type reads; the face stays clean */}
