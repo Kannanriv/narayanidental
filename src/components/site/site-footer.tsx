@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { WhatsAppIcon } from "./whatsapp-icon";
-import { contactLinks, getSiteSettings, getWebsiteServices } from "@/server/site/queries";
+import { contactLinks, getSiteSettings, getWebsiteServices, todaysHours } from "@/server/site/queries";
+import { intlDigits } from "@/server/site/hours";
+import { ClinicChat } from "./clinic-chat";
 import { Wordmark } from "./site-header";
 
 const QUICK_LINKS = [
@@ -137,12 +139,26 @@ export async function SiteFooter() {
   );
 }
 
-/** WhatsApp button (desktop) and Call / Book bar (mobile). */
+/** Help chat, WhatsApp button (desktop) and Call / Book bar (mobile). */
 export async function FloatingActions() {
-  const settings = await getSiteSettings();
+  const [settings, services] = await Promise.all([getSiteSettings(), getWebsiteServices()]);
   const links = contactLinks(settings);
   return (
     <>
+      <ClinicChat
+        clinic={{
+          name: settings.name,
+          phone: settings.phone,
+          tel: links.tel,
+          waDigits: intlDigits(settings.whatsapp || settings.phone),
+          address: links.address,
+          mapLink: links.mapLink,
+          hours: settings.hours,
+          todayHours: todaysHours(settings),
+          // Names and links only: no prices reach the browser.
+          services: services.map((s) => ({ name: s.name, slug: s.slug })),
+        }}
+      />
       <a
         href={links.whatsapp}
         target="_blank"
