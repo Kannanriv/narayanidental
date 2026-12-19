@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { CalendarDays, Check, ChevronLeft, Clock3, Loader2, Phone, Search, Stethoscope, UserRound, UsersRound } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { Avatar } from "@/components/ui/misc";
+import { isOptimizable } from "@/components/site/images";
 import { groupSlots } from "@/server/appointments/slots";
 import {
   getAvailabilityAction,
@@ -60,6 +62,7 @@ export function BookingWizard({
   const [serviceId, setServiceId] = useState<string | null>(presetService?.id ?? null);
   const [doctorId, setDoctorId] = useState<string | null>(presetDoctor?.id ?? null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
 
   const [days, setDays] = useState<DayAvailability[] | null>(null);
   const [dateStr, setDateStr] = useState<string | null>(null);
@@ -229,15 +232,17 @@ export function BookingWizard({
 
   if (booking) return <BookingConfirmed booking={booking} headingRef={headingRef} mode={mode} />;
 
+  const isStarter = (s: WizardService) => /consult|check/i.test(s.name);
+  const categories = [...new Set(services.filter((s) => !isStarter(s)).map((s) => s.category ?? "Other treatments"))];
   const filtered = (() => {
     const q = query.trim().toLowerCase();
-    const list = q ? services.filter((s) => `${s.name} ${s.category ?? ""} ${s.tagline}`.toLowerCase().includes(q)) : services;
-    const groups = new Map<string, WizardService[]>();
-    for (const s of list) {
-      const k = /consult|check/i.test(s.name) ? "Start here" : s.category ?? "Other treatments";
-      groups.set(k, [...(groups.get(k) ?? []), s]);
-    }
-    return [...groups.entries()].sort(([a], [b]) => (a === "Start here" ? -1 : b === "Start here" ? 1 : 0));
+    const list = services.filter(
+      (s) =>
+        (!q || `${s.name} ${s.category ?? ""} ${s.tagline}`.toLowerCase().includes(q)) &&
+        (category === null || isStarter(s) || (s.category ?? "Other treatments") === category),
+    );
+    // The consultation always comes first: it is the safe choice when someone is not sure.
+    return [...list.filter(isStarter), ...list.filter((s) => !isStarter(s))];
   })();
 
   const daySummary = dateStr ? dateParts(dateStr) : null;
@@ -285,6 +290,27 @@ export function BookingWizard({
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
               <Input id={`${ids}-search`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search, e.g. root canal, cleaning" className="pl-10" />
             </div>
+            {categories.length > 1 && (
+              <div role="group" aria-label="Filter by type" className="scrollbar-none -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+                {[null, ...categories].map((c) => {
+                  const on = category === c;
+                  return (
+                    <button
+                      key={c ?? "all"}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setCategory(c)}
+                      className={cn(
+                        "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peacock",
+                        on ? "bg-peacock text-white" : "bg-white text-ink-soft ring-1 ring-line hover:text-ink hover:ring-peacock/40",
+                      )}
+                    >
+                      {c ?? "All"}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {services.length === 0 ? (
               <p className="mt-6 rounded-2xl border border-dashed border-line p-6 text-ink-soft">
                 Online booking isn&rsquo;t open yet. Please call{" "}
@@ -298,27 +324,50 @@ export function BookingWizard({
                 No treatment matches &ldquo;{query}&rdquo;. Try another word, or choose a consultation.
               </p>
             ) : (
-              <fieldset className="mt-6 space-y-6">
+              <fieldset className="mt-5">
                 <legend className="sr-only">Treatment</legend>
-                {filtered.map(([group, list]) => (
-                  <div key={group}>
-                    <p className="mb-2 text-sm font-semibold text-muted">{group}</p>
-                    <div className="grid gap-2.5 sm:grid-cols-2">
-                      {list.map((s) => (
-                        <label key={s.id} className={optionClass}>
-                          <input type="radio" name="service" value={s.id} checked={serviceId === s.id} onChange={() => chooseService(s.id)} className="sr-only" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-semibold text-ink">{s.name}</span>
-                            <span className="mt-0.5 block text-sm text-muted">
-                              {s.durationMins} min
-                            </span>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  {filtered.map((s) => {
+                    const on = serviceId === s.id;
+                    return (
+                      <label
+                        key={s.id}
+                        className={cn(
+                          "group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ring-1 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-peacock motion-reduce:hover:translate-y-0",
+                          on ? "ring-2 ring-peacock" : "ring-line hover:ring-peacock/40",
+                        )}
+                      >
+                        <input type="radio" name="service" value={s.id} checked={on} onChange={() => chooseService(s.id)} className="sr-only" />
+                        <span className="relative block aspect-[16/10] overflow-hidden bg-mist">
+                          <Image
+                            src={s.image}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1280px) 200px, (min-width: 640px) 30vw, 50vw"
+                            unoptimized={!isOptimizable(s.image)}
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          {isStarter(s) && (
+                            <span className="absolute left-2 top-2 rounded-full bg-marigold px-2 py-0.5 text-[0.68rem] font-semibold text-ink">Start here</span>
+                          )}
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "absolute right-2 top-2 grid size-6 place-items-center rounded-full transition-colors",
+                              on ? "bg-peacock text-white" : "bg-white/85 text-transparent ring-1 ring-black/10",
+                            )}
+                          >
+                            <Check className="size-3.5" strokeWidth={3} />
                           </span>
-                          <RadioDot checked={serviceId === s.id} />
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                        </span>
+                        <span className="flex flex-1 flex-col px-3 py-2.5">
+                          <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{s.name}</span>
+                          <span className="mt-auto pt-1 text-xs text-muted">{s.durationMins} min</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
               </fieldset>
             )}
             <StepActions>
