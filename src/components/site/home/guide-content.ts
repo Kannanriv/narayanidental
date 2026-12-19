@@ -32,7 +32,7 @@ export const GUIDE_COPY = {
     partsLabel: "Parts of the tooth",
     hint3d: "Drag to turn · tap any part",
     hint3dTouch: "Tap any part to learn about it",
-    hintPhoto: "Tap a number to learn about that part",
+    hintPhoto: "Drag to tilt · tap a number",
     photoAlt: "Cut-away of a molar in the gum and jaw bone, showing enamel, dentine, pulp, root canals, gum and bone",
     scene3dNatural: "3D cut-away of a molar showing enamel, dentine, pulp, root canals, gum and jaw bone",
     scene3dImplant: "3D cut-away of a dental implant: crown, abutment and titanium post in the jaw bone",
