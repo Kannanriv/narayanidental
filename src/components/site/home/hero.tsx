@@ -59,13 +59,13 @@ export function Hero({
         <div className="container-page relative flex w-full flex-col justify-end pb-24 sm:pb-16 lg:pb-20">
           <h1
             id="hero-heading"
-            className={`max-w-[11ch] text-balance font-display text-[3rem] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[4.75rem] lg:text-[5.75rem] xl:text-[6.25rem] ${riseClass}`}
+            className={`max-w-[12ch] text-balance font-display text-[2.6rem] font-semibold leading-[1] tracking-[-0.04em] text-white sm:text-[4rem] lg:text-[4.75rem] xl:text-[5.25rem] ${riseClass}`}
             style={rise(450)}
           >
             <AccentText text={settings.heroTitle} tone="dark" />
           </h1>
           <p
-            className={`mt-5 max-w-md text-lg leading-relaxed text-white/80 sm:text-xl ${riseClass}`}
+            className={`mt-5 max-w-lg text-lg leading-relaxed text-white/80 sm:text-xl ${riseClass}`}
             style={rise(600)}
           >
             {settings.heroSubtitle}
