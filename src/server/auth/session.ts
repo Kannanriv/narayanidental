@@ -20,24 +20,59 @@ async function setCookie(name: string, token: string, expires: Date) {
   });
 }
 
-export async function createStaffSession(userId: string, role: string) {
-  const expiresAt = new Date(Date.now() + STAFF_TTL_MS);
-  const ua = (await headers()).get("user-agent")?.slice(0, 250);
+/** Staff on the mobile app stay signed in for a week (the token lives in the phone's secure store). */
+export const MOBILE_STAFF_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+type IssueOpts = { ttlMs?: number; client?: string };
+
+/** Creates a DB session and returns its signed token. Web callers put it in a cookie; the mobile API returns it. */
+export async function issueStaffToken(userId: string, role: string, opts: IssueOpts = {}) {
+  const expiresAt = new Date(Date.now() + (opts.ttlMs ?? STAFF_TTL_MS));
+  const ua = (opts.client ?? (await headers()).get("user-agent"))?.slice(0, 250);
   const session = await db.session.create({ data: { kind: "STAFF", userId, expiresAt, userAgent: ua } });
   await db.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
-  await setCookie(STAFF_COOKIE, await signToken({ sid: session.id, sub: userId, kind: "STAFF", role }, expiresAt), expiresAt);
+  return { token: await signToken({ sid: session.id, sub: userId, kind: "STAFF", role }, expiresAt), expiresAt, sessionId: session.id };
+}
+
+export async function issuePatientToken(accountId: string, opts: IssueOpts = {}) {
+  const expiresAt = new Date(Date.now() + (opts.ttlMs ?? PATIENT_TTL_MS));
+  const ua = (opts.client ?? (await headers()).get("user-agent"))?.slice(0, 250);
+  const session = await db.session.create({ data: { kind: "PATIENT", accountId, expiresAt, userAgent: ua } });
+  return { token: await signToken({ sid: session.id, sub: accountId, kind: "PATIENT" }, expiresAt), expiresAt, sessionId: session.id };
+}
+
+export async function createStaffSession(userId: string, role: string) {
+  const { token, expiresAt } = await issueStaffToken(userId, role);
+  await setCookie(STAFF_COOKIE, token, expiresAt);
 }
 
 export async function createPatientSession(accountId: string) {
-  const expiresAt = new Date(Date.now() + PATIENT_TTL_MS);
-  const ua = (await headers()).get("user-agent")?.slice(0, 250);
-  const session = await db.session.create({ data: { kind: "PATIENT", accountId, expiresAt, userAgent: ua } });
-  await setCookie(PATIENT_COOKIE, await signToken({ sid: session.id, sub: accountId, kind: "PATIENT" }, expiresAt), expiresAt);
+  const { token, expiresAt } = await issuePatientToken(accountId);
+  await setCookie(PATIENT_COOKIE, token, expiresAt);
+}
+
+/** `Authorization: Bearer <token>` sent by the mobile app, or undefined. */
+async function bearerToken() {
+  const h = (await headers()).get("authorization");
+  const m = h?.match(/^Bearer\s+(\S+)$/i);
+  return m ? m[1] : undefined;
+}
+
+/** The browser's session cookie, else the mobile app's bearer token. Both carry the same signed session JWT. */
+async function sessionTokenFor(cookieName: string) {
+  return (await cookies()).get(cookieName)?.value ?? (await bearerToken());
+}
+
+/** Ends the session behind the request's bearer token (mobile sign-out). */
+export async function destroyBearerSession() {
+  const token = await verifyToken(await bearerToken());
+  if (token) await db.session.deleteMany({ where: { id: token.sid } });
+  return !!token;
 }
 
 /** Current staff user (validated against the DB session), or null. */
 export const getStaff = cache(async () => {
-  const token = await verifyToken<StaffToken>((await cookies()).get(STAFF_COOKIE)?.value);
+  const token = await verifyToken<StaffToken>(await sessionTokenFor(STAFF_COOKIE));
   if (!token || token.kind !== "STAFF") return null;
   const session = await db.session.findUnique({
     where: { id: token.sid },
@@ -51,7 +86,7 @@ export type StaffUser = NonNullable<Awaited<ReturnType<typeof getStaff>>>;
 
 /** Current patient account with its patients (self first), or null. */
 export const getPatientAccount = cache(async () => {
-  const token = await verifyToken<PatientToken>((await cookies()).get(PATIENT_COOKIE)?.value);
+  const token = await verifyToken<PatientToken>(await sessionTokenFor(PATIENT_COOKIE));
   if (!token || token.kind !== "PATIENT") return null;
   const session = await db.session.findUnique({
     where: { id: token.sid },

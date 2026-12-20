@@ -6,9 +6,9 @@ import { phoneSchema, otpSchema } from "@/lib/validators";
 import { audit } from "@/server/audit";
 import { findOrCreateAccount } from "@/server/patients/service";
 import { requestOtp, verifyOtp } from "./otp";
-import { verifyPassword } from "./password";
 import { safeNext } from "./redirect";
 import { createPatientSession, createStaffSession, destroySession } from "./session";
+import { checkStaffCredentials } from "./staff-login";
 
 export type OtpState = { step: "phone" | "code"; phone?: string; error?: string; devCode?: string; message?: string };
 
@@ -39,25 +39,10 @@ export async function verifyOtpAction(prev: OtpState, form: FormData): Promise<O
 
 export type LoginState = { error?: string } | null;
 
-// Simple in-memory throttle per email (per server instance). Pair with a WAF/rate limiter in production.
-const attempts = new Map<string, { count: number; until: number }>();
-
 export async function staffLoginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const password = String(form.get("password") ?? "");
-  const now = Date.now();
-  const a = attempts.get(email);
-  if (a && a.count >= 5 && a.until > now) return { error: "Too many attempts. Try again in 15 minutes." };
-
-  const user = email ? await db.user.findUnique({ where: { email } }) : null;
-  // Always run a bcrypt compare to keep timing similar whether or not the user exists.
-  const ok = await verifyPassword(password, user?.passwordHash ?? "$2b$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva");
-  if (!user || !ok || !user.active) {
-    const next = a && a.until > now ? a.count + 1 : 1;
-    attempts.set(email, { count: next, until: now + 15 * 60 * 1000 });
-    return { error: "Invalid email or password." };
-  }
-  attempts.delete(email);
+  const res = await checkStaffCredentials(form.get("email"), form.get("password"));
+  if (!res.ok) return { error: res.error };
+  const { user } = res;
   await createStaffSession(user.id, user.role);
   await audit({ user, action: "auth.login", entity: "User", entityId: user.id });
   redirect(safeNext(form.get("next"), "/admin"));
