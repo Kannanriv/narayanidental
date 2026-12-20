@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { abutmentGeometry, blockGeometry, crownGeometry, implantPostGeometry, rootGeometry, type V3 } from "./tooth3d/geometry";
+import { abutmentGeometry, blockGeometry, implantPostGeometry, rootGeometry, type V3 } from "./tooth3d/geometry";
 
 /**
  * Live 3D stories for "What brings you in?": an implant, aligners and a clean. All three share one look, taken
@@ -94,19 +94,18 @@ function makeLooks() {
   const gumSurface = { color: "#e0848b", roughness: 0.38, sheen: 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color("#ffc9cc"), clearcoat: 0.45, clearcoatRoughness: 0.35 };
   return {
     // Ivory enamel with a soft sheen, like the render's teeth.
-    enamel: phys({ color: "#f2e9d6", roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.18, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color("#fff6e4"), ior: 1.62 }),
-    enamelLive: phys({ color: "#f2e9d6", roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.3, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color("#fff6e4"), ior: 1.62 }),
+    enamel: phys({ color: "#f3ead8", roughness: 0.28, clearcoat: 0.75, clearcoatRoughness: 0.16, sheen: 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color("#fff3dc"), ior: 1.62, emissive: new THREE.Color("#6b4a1c"), emissiveIntensity: 0.1 }),
+    enamelLive: phys({ color: "#f3ead8", roughness: 0.28, clearcoat: 0.75, clearcoatRoughness: 0.3, sheen: 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color("#fff3dc"), ior: 1.62, emissive: new THREE.Color("#6b4a1c"), emissiveIntensity: 0.1 }),
+    rootIvory: phys({ color: "#eedbb2", roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color("#fff1d6"), emissive: new THREE.Color("#6b4a1c"), emissiveIntensity: 0.08 }),
     crown: phys({ color: "#f6f0e2", roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, ior: 1.6 }),
     gum: phys(gumSurface, true),
     gumLive: phys(gumSurface, true),
     bone: phys({ color: "#e9d6b0", roughness: 0.85 }, true),
     socket: phys({ color: "#d9767f", roughness: 0.5 }, true),
-    root: phys({ color: "#ead7aa", roughness: 0.5 }, true),
     capGum: cap("#df7f87", { roughness: 0.5 }),
     capGumLive: cap("#df7f87", { roughness: 0.5 }),
     capBone: cap("#ffffff", { roughness: 0.95, map: spongyBone() }),
     capSocket: cap("#d46b75", { roughness: 0.55 }),
-    capRoot: cap("#efdcaa", { roughness: 0.55 }),
     titanium: phys({ color: "#a7acb4", metalness: 1, roughness: 0.28 }),
     abutment: phys({ color: "#c9cdd4", metalness: 1, roughness: 0.15 }),
     steel: phys({ color: "#d6dae0", metalness: 1, roughness: 0.2 }),
@@ -241,11 +240,11 @@ function closed(pos: number[], idx: number[]) {
   return g;
 }
 
-type Rooted = { roots: THREE.BufferGeometry[]; sockets: THREE.BufferGeometry[] };
+type Rooted = { crown: THREE.BufferGeometry; roots: THREE.BufferGeometry[]; sockets: THREE.BufferGeometry[] };
 
 /**
- * The block: gum over bone, with each tooth's roots (cream) in a socket (pink lining) on the cut face.
- * `rootGroups` lets a scene move roots and sockets together with their crowns.
+ * The block: gum over bone, with a pink-lined socket on the cut face for each root. The teeth themselves are
+ * drawn whole by the scene (see Tooth). `socketGroups` lets a scene move sockets with their teeth.
  */
 function JawBlock({
   slots,
@@ -255,7 +254,6 @@ function JawBlock({
   d,
   bottom,
   live,
-  rootGroups,
   socketGroups,
   gumRef,
   gumCapRef,
@@ -267,7 +265,6 @@ function JawBlock({
   d: number;
   bottom: number;
   live?: boolean;
-  rootGroups?: RefObject<(THREE.Group | null)[]>;
   socketGroups?: RefObject<(THREE.Group | null)[]>;
   gumRef?: RefObject<THREE.Mesh | null>;
   gumCapRef?: RefObject<THREE.Mesh | null>;
@@ -279,13 +276,12 @@ function JawBlock({
     }),
     [slots, w, d, bottom],
   );
-  const flat = teeth.flatMap((t) => t.parts.roots.map((r, k) => ({ r, s: t.parts.sockets[k], x: t.x })));
+  const flat = teeth.flatMap((t) => t.parts.sockets.map((s) => ({ s, x: t.x })));
   return (
     <>
       <CutLayer geos={[geo.gum]} surface={live ? looks.gumLive : looks.gum} cap={live ? looks.capGumLive : looks.capGum} order={1} surfaceRef={gumRef} capRef={gumCapRef} />
       <CutLayer geos={[geo.bone]} surface={looks.bone} cap={looks.capBone} order={2} />
       <CutLayer geos={flat.map((v) => v.s)} positions={flat.map((v) => [v.x, 0, 0] as V3)} surface={looks.socket} cap={looks.capSocket} order={3} groups={socketGroups} />
-      <CutLayer geos={flat.map((v) => v.r)} positions={flat.map((v) => [v.x, 0, 0] as V3)} surface={looks.root} cap={looks.capRoot} order={4} groups={rootGroups} />
     </>
   );
 }
@@ -297,12 +293,94 @@ const MOLAR_ROOTS: V3[][] = [
   [[2.0, 1.0, 0], [2.5, -4, 0.15], [3.1, -12, 0.4]],
 ];
 
-function molarParts(): Rooted & { crown: THREE.BufferGeometry } {
-  return {
-    crown: crownGeometry({ a: 5.4, b: 5, height: 8, cusp: 1.25, neck: 0.66 }),
-    roots: MOLAR_ROOTS.map((path) => rootGeometry({ path, r0: 2.0, r1: 0.6 })),
-    sockets: MOLAR_ROOTS.map((path) => rootGeometry({ path, r0: 2.45, r1: 0.95 })),
+/** Closed surface from rings (bottom → top) with a pole at each end. */
+function fromRings(rings: THREE.Vector3[][], bottom: THREE.Vector3, top: THREE.Vector3) {
+  const seg = rings[0].length;
+  const pos: number[] = [bottom.x, bottom.y, bottom.z];
+  for (const ring of rings) for (const p of ring) pos.push(p.x, p.y, p.z);
+  const topIndex = pos.length / 3;
+  pos.push(top.x, top.y, top.z);
+  const v = (i: number, j: number) => 1 + i * seg + (j % seg);
+  const idx: number[] = [];
+  for (let j = 0; j < seg; j++) idx.push(0, v(0, j + 1), v(0, j));
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) idx.push(v(i, j), v(i, j + 1), v(i + 1, j + 1), v(i, j), v(i + 1, j + 1), v(i + 1, j));
+  const last = rings.length - 1;
+  for (let j = 0; j < seg; j++) idx.push(topIndex, v(last, j), v(last, j + 1));
+  return closed(pos, idx);
+}
+
+/**
+ * A rounded, bulbous molar crown like the render's: a soft superellipse footprint (n ≈ 2.3, not boxy) that swells
+ * to its widest a third of the way up and tucks in at the neck, topped by four rounded cusps and a shallow fissure.
+ */
+function molarCrown({ a, b, height, cusp, y0 = 0, neck = 0.62, n = 2.3, seg = 72 }: { a: number; b: number; height: number; cusp: number; y0?: number; neck?: number; n?: number; seg?: number }) {
+  const rim = height * 0.76;
+  const dome = height * 0.24;
+  const sigma = 0.42 * Math.min(a, b);
+  const smooth = (e0: number, e1: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
   };
+  const field = (x: number, z: number) => {
+    let h = 0;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const dx = x - sx * 0.42 * a, dz = z - sz * 0.42 * b;
+      h += cusp * Math.exp(-(dx * dx + dz * dz) / (2 * sigma * sigma));
+    }
+    h -= cusp * 0.55 * Math.exp(-Math.pow(z / (0.16 * b), 2)) * (1 - smooth(0.5 * a, 0.85 * a, Math.abs(x)));
+    h -= cusp * 0.35 * Math.exp(-Math.pow(x / (0.16 * a), 2)) * (1 - smooth(0.45 * b, 0.8 * b, Math.abs(z)));
+    return h;
+  };
+  const wall = (u: number) => (u < 0.38 ? neck + (1 - neck) * Math.sin((u / 0.38) * (Math.PI / 2)) : 1 - 0.13 * Math.pow((u - 0.38) / 0.62, 1.6));
+  const dir = (j: number) => {
+    const phi = (j / seg) * Math.PI * 2;
+    const r = Math.pow(Math.pow(Math.abs(Math.cos(phi)), n) + Math.pow(Math.abs(Math.sin(phi)), n), -1 / n);
+    return [Math.cos(phi) * r, Math.sin(phi) * r] as const;
+  };
+  const rings: THREE.Vector3[][] = [];
+  const NW = 40, NO = 26;
+  for (let i = 0; i <= NW; i++) {
+    const u = i / NW;
+    const w = wall(u);
+    rings.push(Array.from({ length: seg }, (_, j) => {
+      const [cx, cz] = dir(j);
+      return new THREE.Vector3(cx * a * w, y0 + u * rim, cz * b * w);
+    }));
+  }
+  const top = wall(1);
+  for (let i = 1; i < NO; i++) {
+    const v = i / NO;
+    const rho = 1 - v;
+    rings.push(Array.from({ length: seg }, (_, j) => {
+      const [cx, cz] = dir(j);
+      const x = cx * a * top * rho, z = cz * b * top * rho;
+      // A rounded shoulder: the dome rises like a quarter ellipse, so the crown edge is soft, not a ledge.
+      const k = smooth(0, 0.45, v);
+      return new THREE.Vector3(x, y0 + rim + (dome * Math.sqrt(1 - rho * rho) + field(x, z)) * k, z);
+    }));
+  }
+  return fromRings(rings, new THREE.Vector3(0, y0, 0), new THREE.Vector3(0, y0 + rim + dome + field(0, 0), 0));
+}
+
+
+function molarParts(): Rooted {
+  return {
+    crown: molarCrown({ a: 5.4, b: 5, height: 9.6, cusp: 1.15, y0: -1.6, neck: 0.72 }),
+    roots: [...MOLAR_ROOTS.map((path) => rootGeometry({ path, r0: 2.0, r1: 0.6 }))],
+    sockets: [...MOLAR_ROOTS.map((path) => rootGeometry({ path, r0: 2.5, r1: 1.0 }))],
+  };
+}
+
+/** A whole tooth: crown in enamel, neck and roots in ivory; none of it is cut. */
+function Tooth({ parts, looks, crownMaterial, crownRef }: { parts: Rooted; looks: Looks; crownMaterial?: THREE.Material; crownRef?: RefObject<THREE.Mesh | null> }) {
+  return (
+    <>
+      {parts.roots.map((g, i) => (
+        <mesh key={i} geometry={g} material={looks.rootIvory} renderOrder={20} />
+      ))}
+      <mesh ref={crownRef} geometry={parts.crown} material={crownMaterial ?? looks.enamel} renderOrder={21} />
+    </>
+  );
 }
 
 /**
@@ -334,7 +412,7 @@ function incisorGeometry(half: number) {
   return closed(pos, idx);
 }
 
-function incisorParts(half: number): Rooted & { crown: THREE.BufferGeometry } {
+function incisorParts(half: number): Rooted {
   const path: V3[] = [[0, 1.0, 0], [0, -5, 0.1], [0, -11.5, 0.3]];
   return {
     crown: incisorGeometry(half),
@@ -353,7 +431,7 @@ const MISSING_SLOTS = [MOLAR_SLOT(-GAP), MOLAR_SLOT(0, 0.7), MOLAR_SLOT(GAP)];
 function MissingScene({ at, looks }: { at: number; looks: Looks }) {
   const molar = useMemo(() => molarParts(), []);
   const g = useMemo(
-    () => ({ post: implantPostGeometry(), abutment: abutmentGeometry(), crown: crownGeometry({ a: 5.2, b: 4.8, height: 7.4, cusp: 1.15, y0: 0.35, neck: 0.66 }) }),
+    () => ({ post: implantPostGeometry(), abutment: abutmentGeometry(), crown: molarCrown({ a: 5.2, b: 4.8, height: 7.6, cusp: 1.05, y0: 0.35, neck: 0.66 }) }),
     [],
   );
   const post = useRef<THREE.Group>(null);
@@ -377,7 +455,9 @@ function MissingScene({ at, looks }: { at: number; looks: Looks }) {
     <group>
       <JawBlock slots={MISSING_SLOTS} teeth={[-GAP, GAP].map((x) => ({ x, parts: molar }))} looks={looks} w={40} d={15} bottom={-16.5} />
       {[-GAP, GAP].map((x) => (
-        <mesh key={x} geometry={molar.crown} material={looks.enamel} position={[x, 0, 0]} renderOrder={20} />
+        <group key={x} position={[x, 0, 0]}>
+          <Tooth parts={molar} looks={looks} />
+        </group>
       ))}
       <group ref={post} position={[0, 20, 0]} visible={false}>
         <mesh geometry={g.post} material={looks.titanium} renderOrder={20} />
@@ -416,7 +496,6 @@ function CrookedScene({ at, looks }: { at: number; looks: Looks }) {
   const parts = useMemo(() => HALF.map((h) => incisorParts(h)), []);
   const teeth = useRef<(THREE.Group | null)[]>([]);
   const shells = useRef<(THREE.Mesh | null)[]>([]);
-  const roots = useRef<(THREE.Group | null)[]>([]);
   const sockets = useRef<(THREE.Group | null)[]>([]);
   const p = useRef(0);
   const tray = useRef(0);
@@ -428,7 +507,7 @@ function CrookedScene({ at, looks }: { at: number; looks: Looks }) {
     const k = 1 - p.current;
     ROW.forEach((x, i) => {
       const px = x + CROWD.dx[i] * k, pz = CROWD.dz[i] * k, ry = CROWD.ry[i] * k, rz = CROWD.rz[i] * k;
-      for (const o of [teeth.current[i], roots.current[i], sockets.current[i]]) {
+      for (const o of [teeth.current[i], sockets.current[i]]) {
         if (!o) continue;
         o.position.set(px, 0, pz);
         o.rotation.set(0, ry, rz);
@@ -449,12 +528,11 @@ function CrookedScene({ at, looks }: { at: number; looks: Looks }) {
         w={34}
         d={9}
         bottom={-15}
-        rootGroups={roots}
         socketGroups={sockets}
       />
       {ROW.map((x, i) => (
         <group key={x} ref={(el) => { teeth.current[i] = el; }}>
-          <mesh geometry={parts[i].crown} material={looks.enamel} renderOrder={20} />
+          <Tooth parts={parts[i]} looks={looks} />
           <mesh ref={(el) => { shells.current[i] = el; }} geometry={parts[i].crown} material={looks.aligner} scale={[1.08, 1.03, 1.3]} renderOrder={30} />
         </group>
       ))}
@@ -539,7 +617,9 @@ function CheckupScene({ at, looks }: { at: number; looks: Looks }) {
     <group>
       <JawBlock slots={CHECK_SLOTS} teeth={[-GAP, 0, GAP].map((x) => ({ x, parts: molar }))} looks={looks} w={40} d={15} bottom={-16.5} live gumRef={gumMesh} gumCapRef={gumCap} />
       {[-GAP, 0, GAP].map((x) => (
-        <mesh key={x} ref={x === 0 ? tooth : undefined} geometry={molar.crown} material={looks.enamelLive} position={[x, 0, 0]} renderOrder={20} />
+        <group key={x} position={[x, 0, 0]}>
+          <Tooth parts={molar} looks={looks} crownMaterial={looks.enamelLive} crownRef={x === 0 ? tooth : undefined} />
+        </group>
       ))}
       <instancedMesh ref={tartar} args={[undefined, undefined, spots.length]} material={looks.tartar} renderOrder={20}>
         <icosahedronGeometry args={[1, 2]} />
