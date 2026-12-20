@@ -27,7 +27,8 @@ function secret() {
 export function allowedNext(kind: HandoffClaims["kind"], next: unknown) {
   const fallback = kind === "STAFF" ? "/admin" : "/portal";
   const path = safeNext(next, fallback);
-  const ok = kind === "STAFF" ? /^\/(admin|print)(\/|\?|$)/.test(path) : /^\/(portal|print|pay)(\/|\?|$)/.test(path);
+  // /api/files/<id> still checks access per file, so opening a PDF in the browser is safe for both kinds.
+  const ok = kind === "STAFF" ? /^\/(admin|print|api\/files)(\/|\?|$)/.test(path) : /^\/(portal|print|pay|api\/files)(\/|\?|$)/.test(path);
   return ok ? path : fallback;
 }
 

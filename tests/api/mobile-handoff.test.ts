@@ -20,6 +20,12 @@ describe("app → browser handoff links", () => {
     expect(allowedNext("STAFF", "/portal")).toBe("/admin");
   });
 
+  it("lets both kinds open a private file (the file route checks access per file)", () => {
+    expect(allowedNext("STAFF", "/api/files/f1")).toBe("/api/files/f1");
+    expect(allowedNext("PATIENT", "/api/files/f1")).toBe("/api/files/f1");
+    expect(allowedNext("PATIENT", "/api/mobile/v1/staff/today")).toBe("/portal");
+  });
+
   it("blocks open redirects", () => {
     expect(allowedNext("PATIENT", "//evil.example/portal")).toBe("/portal");
     expect(allowedNext("PATIENT", "https://evil.example")).toBe("/portal");
