@@ -8,8 +8,8 @@ import { VideoCard, VideoPlayer } from "@/components/site/video-card";
 import { AboutIntro } from "@/components/site/home/about-intro";
 import { AccentText } from "@/components/site/home/accent";
 import { CompareOptions } from "@/components/site/home/compare-options";
-import { resolveConcern, toGuideService } from "@/components/site/home/guide";
-import { COMPARISONS, CONCERNS, TOOTH_LAYERS, type ToothLayer } from "@/components/site/home/guide-content";
+import { toGuideService } from "@/components/site/home/guide";
+import { COMPARISONS, TOOTH_LAYERS, type ToothLayer } from "@/components/site/home/guide-content";
 import { Hero } from "@/components/site/home/hero";
 import { InstagramReels } from "@/components/site/home/instagram-reels";
 import { DoctorCards, HomeCta, ReviewCards } from "@/components/site/home/people";
@@ -21,7 +21,6 @@ import { Statement } from "@/components/site/home/statement";
 import floatChair from "@/assets/home/float-chair.jpg";
 import floatGlasses from "@/assets/home/float-glasses.jpg";
 import floatSmile from "@/assets/home/float-smile.jpg";
-import { SymptomGuide } from "@/components/site/home/symptom-guide";
 import { ToothExplorer } from "@/components/site/home/tooth-explorer";
 import { TreatmentRail } from "@/components/site/home/treatment-rail";
 import { VisitTimeline } from "@/components/site/home/visit-timeline";
@@ -85,7 +84,6 @@ export default async function HomePage() {
 
   // Interactive islands get price-free service data only.
   const guideServices = services.map(toGuideService);
-  const concerns = CONCERNS.map((c) => resolveConcern(c, guideServices, pickService));
   const linkFor = (hints: string[]) => {
     const s = pickService(guideServices, hints);
     return s ? `/services/${s.slug}` : undefined;
@@ -139,12 +137,6 @@ export default async function HomePage() {
 
       <StackCard tone="white">
         <AboutIntro stat={aboutStat ? { value: aboutStat.value, label: aboutStat.label } : null} />
-      </StackCard>
-
-      <StackCard tone="cream">
-        <Reveal>
-          <SymptomGuide concerns={concerns} />
-        </Reveal>
       </StackCard>
 
       <StackCard tone="mist">
