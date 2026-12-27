@@ -29,11 +29,11 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const data = await loadWizardData();
 
   return (
-    <div className="bg-mist-2">
+    <div className="bg-mist-2" data-hide-mobile-bar>
       <div className="container-page py-10 sm:py-14">
-        <header className="mb-8 max-w-2xl">
-          <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl">Book a visit</h1>
-          <p className="mt-3 text-lg text-ink-soft">Four quick steps. You&rsquo;ll get an SMS once the clinic confirms your time.</p>
+        <header className="mb-6 max-w-2xl">
+          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Book a visit</h1>
+          <p className="mt-2 text-ink-soft">Takes about a minute. No account needed.</p>
         </header>
         <BookingWizard mode="guest" {...data} initialServiceId={serviceId} initialDoctorId={doctorId} />
       </div>

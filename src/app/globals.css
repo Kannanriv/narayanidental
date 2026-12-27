@@ -39,6 +39,28 @@
 
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
   --animate-fade: fade 0.6s ease-out both;
+  --animate-pop: pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-tick: tick 0.55s 0.25s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-ring: ring 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-ticket: ticket 0.7s 0.35s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+
+  /* Booking: code dialog, "you're booked" tick and ticket. */
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ring {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes tick {
+    from { stroke-dashoffset: 48; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes ticket {
+    from { opacity: 0; transform: translateY(28px) rotate(-1.5deg); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(18px); }
@@ -230,4 +252,28 @@ html:has([data-hero-overlay])[data-scrolled] .site-header {
   to {
     transform: scaleX(var(--b, 1));
   }
+}
+
+/* The booking page has its own actions, so the site's mobile Call/Book bar would only cover them. */
+body:has([data-hide-mobile-bar]) .site-mobile-bar {
+  display: none;
+}
+
+/* On phones the public booking page keeps Back/Continue in reach at the bottom of the screen. */
+@media (max-width: 63.99rem) {
+  [data-hide-mobile-bar] .step-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(8px);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 640px) and (max-width: 63.99rem) {
+  [data-hide-mobile-bar] .step-actions { margin-inline: -1.5rem; padding-inline: 1.5rem; }
 }
