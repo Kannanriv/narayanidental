@@ -86,18 +86,77 @@ export function msg91TemplateId(t: TemplateKey): string | undefined {
   return (group && process.env[`MSG91_TEMPLATE_${group}`]?.trim()) || undefined;
 }
 
-function provider(): NotificationProvider {
-  return process.env.NOTIFY_PROVIDER === "msg91" ? msg91Provider : consoleProvider;
+/**
+ * Meta WhatsApp Cloud API (direct, no reseller). Every message is an approved template:
+ * the login code uses an "Authentication" template (code in the body and the copy-code button);
+ * other messages use a template named after the message (or META_WA_TEMPLATE_<KEY>) with its values as {{1}}, {{2}}…
+ */
+const metaProvider: NotificationProvider = {
+  async send({ to, template, vars }) {
+    const token = process.env.META_WA_TOKEN?.trim();
+    const phoneId = process.env.META_WA_PHONE_NUMBER_ID?.trim();
+    if (!token) throw new Error("META_WA_TOKEN not configured");
+    if (!phoneId) throw new Error("META_WA_PHONE_NUMBER_ID not configured");
+    const version = process.env.META_WA_API_VERSION?.trim() || "v23.0";
+    const otp = template === "OTP";
+    const name = process.env[`META_WA_TEMPLATE_${template}`]?.trim() || (otp ? "narayani_login_code" : template.toLowerCase());
+    const text = (t: string) => ({ type: "text", text: t });
+    const code = String(vars.otp ?? "");
+    const components = otp
+      ? [
+          { type: "body", parameters: [text(code)] },
+          { type: "button", sub_type: "url", index: "0", parameters: [text(code)] },
+        ]
+      : [{ type: "body", parameters: Object.values(templateValues(template, vars)).map(text) }];
+
+    const res = await fetch(`https://graph.facebook.com/${version}/${phoneId}/messages`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: `91${to}`,
+        type: "template",
+        template: { name, language: { code: process.env.META_WA_TEMPLATE_LANG?.trim() || "en" }, components },
+      }),
+    });
+    if (!res.ok) {
+      const raw = await res.text();
+      let reason = raw;
+      try {
+        reason = (JSON.parse(raw) as { error?: { message?: string } }).error?.message ?? raw;
+      } catch {
+        // not JSON: keep the raw text
+      }
+      throw new Error(`WhatsApp (Meta) ${res.status}: ${reason}`);
+    }
+  },
+};
+
+/** Who sends WhatsApp: WHATSAPP_PROVIDER=meta (Cloud API direct) or =msg91; otherwise it follows NOTIFY_PROVIDER. */
+export function whatsappProvider(): "meta" | "msg91" | "console" {
+  const wa = process.env.WHATSAPP_PROVIDER?.trim().toLowerCase();
+  if (wa === "meta") return "meta";
+  if (wa === "msg91" || process.env.NOTIFY_PROVIDER === "msg91") return "msg91";
+  return "console";
+}
+
+function provider(channel: NotificationChannel): { send: NotificationProvider["send"]; live: boolean } {
+  if (channel === "WHATSAPP") {
+    const wa = whatsappProvider();
+    return wa === "meta" ? { ...metaProvider, live: true } : wa === "msg91" ? { ...msg91Provider, live: true } : { ...consoleProvider, live: false };
+  }
+  return process.env.NOTIFY_PROVIDER === "msg91" ? { ...msg91Provider, live: true } : { ...consoleProvider, live: false };
 }
 
 /** Sends a notification and records it. Never throws — failures are logged to the Notification table. */
 export async function sendNotification(input: NotifyInput) {
   const channel = input.channel ?? "SMS";
   const body = renderTemplate(input.template, input.vars);
-  let status = process.env.NOTIFY_PROVIDER === "msg91" ? "SENT" : "LOGGED";
+  const p = provider(channel);
+  let status = p.live ? "SENT" : "LOGGED";
   let error: string | undefined;
   try {
-    await provider().send({ channel, to: input.to, template: input.template, body, vars: input.vars });
+    await p.send({ channel, to: input.to, template: input.template, body, vars: input.vars });
   } catch (e) {
     status = "FAILED";
     error = e instanceof Error ? e.message : String(e);

@@ -1,45 +1,55 @@
 # Patient messages: WhatsApp OTP and SMS setup
 
-The website sends the login/booking code (OTP) and appointment and payment messages through **MSG91**.
-Until it is set up, messages only go to the server log (`NOTIFY_PROVIDER="console"`).
+The website sends the login/booking code (OTP) on **WhatsApp through Meta's WhatsApp Cloud API** (direct, no reseller),
+and text messages through **MSG91**. Until they are set up, messages only go to the server log.
 
-There are two routes. Do **A** first: it is quick. Start **B** at the same time, because DLT approval is slow.
+Do **A** first: it is quick. Start **B** (SMS) at the same time if you want an SMS fallback, because DLT approval is slow.
 
 ---
 
-## A. WhatsApp OTP (about 1–2 days, no DLT)
+## A. WhatsApp OTP with Meta Cloud API (about 1–2 days, no DLT)
 
-1. **Get a phone number for WhatsApp Business API.** It must not be in use on the normal WhatsApp or WhatsApp Business app.
-   A new SIM or a landline works.
-2. **Create an MSG91 account** (msg91.com), open **WhatsApp**, and connect the number (MSG91 walks you through the
-   Meta / Facebook Business sign-up). Business verification on Meta is optional at first: unverified accounts can
-   message about 250 people a day.
-3. **Create the OTP template** in MSG91 → WhatsApp → Templates:
+1. **Get a phone number for the WhatsApp Business Platform.** It must not be in use on the normal WhatsApp or
+   WhatsApp Business app (a new SIM or a landline works; it must receive one SMS or call for verification).
+2. **Create a Meta Business account** at business.facebook.com (use the clinic's legal name and address).
+3. **Create a Meta app**: developers.facebook.com → My Apps → Create app → type **Business** → add the
+   **WhatsApp** product. Under WhatsApp → API Setup, click **Add phone number** and verify the clinic number.
+   Copy the **Phone number ID** (a long number, not the phone number itself).
+4. **Create a permanent access token**: Business Settings → Users → **System users** → Add (role Admin) →
+   *Assign assets* → your WhatsApp account (full control) → *Generate new token* for the app with the permissions
+   `whatsapp_business_messaging` and `whatsapp_business_management`. Copy the token: it is shown once.
+5. **Add a payment method** in WhatsApp Manager → Settings → Payment methods (authentication messages are charged).
+6. **Create the OTP template** in WhatsApp Manager → Message templates → Create:
    - Category: **Authentication**
    - Name: `narayani_login_code`
-   - Language: English
-   - Button: **Copy code**
-   - Meta fixes the wording ("*{{1}} is your verification code.*"). Tick "Add security recommendation" and set the
-     expiry to 5 minutes.
-   Approval is usually within minutes to a few hours.
-4. **Fill in `.env` on the server**, then restart the site:
+   - Language: **English** (`en`)
+   - Code delivery: **Copy code**
+   - Tick "Add security recommendation" and set the expiry to 5 minutes.
+   Meta fixes the wording ("*{{1}} is your verification code.*"). Approval usually takes minutes to a few hours.
+7. **Fill in `.env` on the server**, then restart the site:
 
    ```
-   NOTIFY_PROVIDER="msg91"
-   MSG91_AUTH_KEY="<from MSG91 → Authkey>"
-   MSG91_WHATSAPP_NUMBER="91XXXXXXXXXX"        # the connected number, with 91
+   WHATSAPP_PROVIDER="meta"
+   META_WA_TOKEN="<system user token>"
+   META_WA_PHONE_NUMBER_ID="<phone number ID>"
+   META_WA_TEMPLATE_OTP="narayani_login_code"
    OTP_CHANNEL="whatsapp"
-   MSG91_WHATSAPP_TEMPLATE_OTP="narayani_login_code"
    ```
 
-5. **Test it**: Admin → Settings → Integrations → *Send a test message* → Login code → WhatsApp → your number.
+   Optional: `META_WA_TEMPLATE_LANG` (default `en`) and `META_WA_API_VERSION` (default `v23.0`; raise it when
+   Meta retires that version).
+8. **Test it**: Admin → Settings → Integrations → *Send a test message* → Login code → WhatsApp → your number.
+   Meta's own error text appears there and under Admin → Notifications if something is wrong.
 
-**Cost:** an authentication message in India is about ₹0.12–0.15 (Meta's rate) plus MSG91's fee.
-**Limit:** a patient who doesn't use WhatsApp won't get the code. Once SMS (B) is set up, the site falls back to SMS
-automatically when WhatsApp fails.
+**Cost:** an authentication message in India is about ₹0.12–0.15 (Meta's rate, billed by Meta). No reseller fee.
+**Limits:** a new, unverified business can message about 250 people a day; complete *Business verification* in
+Business Settings to raise it. A patient who doesn't use WhatsApp won't get the code: once SMS (B) is set up, the site
+falls back to SMS automatically.
 
-> With `NOTIFY_PROVIDER="msg91"`, appointment and payment messages also try to go out. They fail (and are logged
-> under Admin → Notifications) until their SMS templates (B) or WhatsApp templates are approved. That is harmless.
+**Other WhatsApp messages** (booking confirmed, reminder, payment…) are optional. Each needs its own approved
+*Utility* template, named after the message in lower case (`appointment_confirmed`, `reminder`, …) or set with
+`META_WA_TEMPLATE_<MESSAGE>`, with its details as `{{1}}`, `{{2}}`… in the same order as the SMS table below.
+Until they exist those sends fail quietly and are logged under Admin → Notifications.
 
 ---
 

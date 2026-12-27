@@ -11,9 +11,12 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 const sendNotification = vi.fn(async (msg: { channel: string }) => msg && ({ status: "SENT" as string, error: undefined as string | undefined }));
-vi.mock("@/server/notify", () => ({ sendNotification }));
+vi.mock("@/server/notify", () => ({
+  sendNotification,
+  whatsappProvider: () => (process.env.WHATSAPP_PROVIDER === "meta" ? "meta" : "console"),
+}));
 
-const { requestOtp, otpChannel } = await import("@/server/auth/otp");
+const { requestOtp, otpChannel, showDevOtp } = await import("@/server/auth/otp");
 
 const saved = { ...process.env };
 beforeEach(() => vi.clearAllMocks());
@@ -53,5 +56,16 @@ describe("OTP channel", () => {
     sendNotification.mockResolvedValueOnce({ status: "FAILED", error: "not on WhatsApp" });
     await requestOtp("9876543210");
     expect(channels()).toEqual(["WHATSAPP"]);
+  });
+});
+
+describe("showDevOtp", () => {
+  it("shows the code on screen only while WhatsApp is not really sending", () => {
+    process.env.OTP_CHANNEL = "whatsapp";
+    delete process.env.NOTIFY_PROVIDER;
+    delete process.env.WHATSAPP_PROVIDER;
+    expect(showDevOtp()).toBe(true);
+    process.env.WHATSAPP_PROVIDER = "meta";
+    expect(showDevOtp()).toBe(false);
   });
 });

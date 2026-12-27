@@ -1,6 +1,6 @@
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
-import { sendNotification } from "@/server/notify";
+import { sendNotification, whatsappProvider } from "@/server/notify";
 
 export const OTP_TTL_MS = 5 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;
@@ -18,8 +18,10 @@ export function otpMatches(phone: string, code: string, codeHash: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** In development with the console provider, the OTP is shown on screen to make testing easy. */
-export const showDevOtp = () => process.env.NODE_ENV !== "production" && (process.env.NOTIFY_PROVIDER ?? "console") === "console";
+/** In development, when the code only goes to the console (not a real SMS/WhatsApp), it is shown on screen to make testing easy. */
+export const showDevOtp = () =>
+  process.env.NODE_ENV !== "production" &&
+  (otpChannel() === "WHATSAPP" ? whatsappProvider() === "console" : (process.env.NOTIFY_PROVIDER ?? "console") === "console");
 
 export type OtpChannel = "SMS" | "WHATSAPP";
 export type RequestOtpResult = { ok: true; channel: OtpChannel; devCode?: string } | { ok: false; error: string };
