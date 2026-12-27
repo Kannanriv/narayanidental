@@ -14,6 +14,7 @@ import { requireStaff } from "@/server/auth/session";
 import { saveSettingsAction } from "@/server/admin/settings-actions";
 import { sendTestSmsAction } from "@/server/admin/notification-actions";
 import { otpChannel } from "@/server/auth/otp";
+import { whatsappProvider } from "@/server/notify";
 import type { TemplateKey } from "@/server/notify/templates";
 
 const TEST_MESSAGES: [TemplateKey, string][] = [
@@ -87,6 +88,8 @@ export default async function SettingsPage() {
   const msg91 = process.env.NOTIFY_PROVIDER === "msg91";
   const siteUrlSet = env("NEXT_PUBLIC_SITE_URL");
   const otpByWhatsApp = otpChannel() === "WHATSAPP";
+  const wa = whatsappProvider();
+  const waReady = wa === "meta" ? env("META_WA_TOKEN") && env("META_WA_PHONE_NUMBER_ID") : wa === "msg91" ? env("MSG91_AUTH_KEY") && env("MSG91_WHATSAPP_NUMBER") : false;
 
   return (
     <>
@@ -259,14 +262,27 @@ export default async function SettingsPage() {
                 }
               />
               <Integration
-                name={`SMS and WhatsApp (MSG91): ${msg91 ? "On" : "Off"}`}
+                name={`SMS (MSG91): ${msg91 ? "On" : "Off"}`}
                 status={msg91 ? (env("MSG91_AUTH_KEY") ? "ok" : "warn") : "off"}
                 detail={
                   msg91
                     ? env("MSG91_AUTH_KEY")
-                      ? `Messages go to patients. WhatsApp sender ${env("MSG91_WHATSAPP_NUMBER") ? "is" : "is not"} configured.`
+                      ? "Text messages go to patients."
                       : "MSG91 is selected but the auth key is missing, so every message fails."
                     : "Messages are only written to the log and the server console (development mode)."
+                }
+              />
+              <Integration
+                name={`WhatsApp (${wa === "meta" ? "Meta Cloud API" : wa === "msg91" ? "MSG91" : "off"})`}
+                status={wa === "console" ? "off" : waReady ? "ok" : "warn"}
+                detail={
+                  wa === "console"
+                    ? "WhatsApp messages are only written to the log (development mode)."
+                    : waReady
+                      ? `Messages go to patients on WhatsApp.${otpByWhatsApp ? " Login codes are sent here first." : ""}`
+                      : wa === "meta"
+                        ? "META_WA_TOKEN or META_WA_PHONE_NUMBER_ID is missing, so WhatsApp messages fail."
+                        : "The MSG91 auth key or WhatsApp number is missing, so WhatsApp messages fail."
                 }
               />
               <Integration
