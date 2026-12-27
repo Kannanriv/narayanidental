@@ -1,7 +1,7 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { groupSlots } from "@/server/appointments/slots";
+import { useState } from "react";
+import { Loader2, Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
 import type { DayAvailability, SlotOption } from "@/server/appointments/actions";
 import { cn } from "@/lib/utils";
 import { dateParts } from "./types";
@@ -65,29 +65,77 @@ export function TimePicker({
         ) : slots && slots.length === 0 ? (
           <p className="text-sm text-ink-soft">That day just filled up. Please choose another date.</p>
         ) : slots ? (
-          <div className="space-y-4">
-            {groupSlots(slots).map((g) => (
-              <fieldset key={g.label} className="sm:flex sm:gap-4">
-                <legend className="float-left mb-2 w-24 shrink-0 pt-2 text-xs font-semibold uppercase tracking-wide text-muted sm:mb-0">
-                  {g.label}
-                  {sel && <span className="sr-only">, {sel.weekdayLong} {sel.day} {sel.monthLong}</span>}
-                </legend>
-                <div className="clear-left flex flex-wrap gap-2 sm:clear-none">
-                  {g.items.map((s) => (
-                    <label
-                      key={s.startISO}
-                      className="flex h-9 cursor-pointer items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink tabular transition-colors hover:border-peacock/50 has-[:checked]:border-peacock has-[:checked]:bg-peacock has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-peacock"
-                    >
-                      <input type="radio" name="slot" value={s.startISO} checked={slot?.startISO === s.startISO} onChange={() => onSlot(s)} className="sr-only" />
-                      {s.label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            ))}
-          </div>
+          <SlotsByPeriod slots={slots} slot={slot} onSlot={onSlot} dayLabel={sel ? `${sel.weekdayLong} ${sel.day} ${sel.monthLong}` : ""} />
         ) : null}
       </div>
+    </div>
+  );
+}
+
+const PERIODS: { key: string; label: string; icon: LucideIcon; from: number; to: number }[] = [
+  { key: "morning", label: "Morning", icon: Sunrise, from: 0, to: 12 * 60 },
+  { key: "afternoon", label: "Afternoon", icon: Sun, from: 12 * 60, to: 17 * 60 },
+  { key: "evening", label: "Evening", icon: Moon, from: 17 * 60, to: 24 * 60 },
+];
+
+/** Morning / Afternoon / Evening as tabs, one period's times at a time in an even grid. */
+function SlotsByPeriod({ slots, slot, onSlot, dayLabel }: { slots: SlotOption[]; slot: SlotOption | null; onSlot: (s: SlotOption) => void; dayLabel: string }) {
+  const groups = PERIODS.map((p) => ({ ...p, items: slots.filter((s) => s.startMin >= p.from && s.startMin < p.to) }));
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The chosen tab if it has times, else the one holding the picked time, else the first with times.
+  const active =
+    groups.find((g) => g.key === chosen && g.items.length > 0) ??
+    groups.find((g) => slot && g.items.some((s) => s.startISO === slot.startISO)) ??
+    groups.find((g) => g.items.length > 0)!;
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Part of the day" className="grid grid-cols-3 gap-1 rounded-2xl bg-mist-2 p-1">
+        {groups.map((g) => {
+          const Icon = g.icon;
+          const on = g.key === active.key;
+          const empty = g.items.length === 0;
+          return (
+            <button
+              key={g.key}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              disabled={empty}
+              onClick={() => setChosen(g.key)}
+              className={cn(
+                "flex flex-col items-center gap-0.5 rounded-xl px-2 py-2 transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peacock sm:flex-row sm:justify-center sm:gap-2",
+                on ? "bg-white shadow-soft" : empty ? "cursor-not-allowed opacity-45" : "hover:bg-white/60",
+              )}
+            >
+              <Icon className={cn("size-4", on ? "text-marigold" : "text-muted")} aria-hidden />
+              <span className={cn("text-sm font-semibold", on ? "text-ink" : "text-ink-soft")}>{g.label}</span>
+              <span className="text-xs text-muted tabular">{empty ? "Full" : `${g.items.length} free`}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <fieldset role="tabpanel" className="mt-4 min-w-0">
+        <legend className="sr-only">
+          {active.label} times{dayLabel && `, ${dayLabel}`}
+        </legend>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {active.items.map((s) => {
+            const [time, ampm] = s.label.split(" ");
+            return (
+              <label
+                key={s.startISO}
+                className="flex h-11 cursor-pointer items-center justify-center gap-1 rounded-xl border border-line bg-white text-ink tabular transition-colors hover:border-peacock/50 has-[:checked]:border-peacock has-[:checked]:bg-peacock has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-peacock"
+              >
+                <input type="radio" name="slot" value={s.startISO} checked={slot?.startISO === s.startISO} onChange={() => onSlot(s)} className="sr-only" />
+                <span className="text-[0.95rem] font-semibold">{time}</span>
+                <span className="text-[0.7rem] font-medium opacity-70">{ampm}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
     </div>
   );
 }
