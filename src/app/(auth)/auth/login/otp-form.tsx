@@ -103,7 +103,7 @@ function CodeStep({ state, action, pending, next }: { state: State; action: (f: 
 
       <div>
         <p className="text-[0.95rem] text-ink-soft">
-          Enter the code we sent to <span className="tabular font-semibold whitespace-nowrap text-ink">{masked}</span>.
+          Enter the code we sent{state.channel === "WHATSAPP" ? " on WhatsApp" : ""} to <span className="tabular font-semibold whitespace-nowrap text-ink">{masked}</span>.
         </p>
         <button
           type="submit"

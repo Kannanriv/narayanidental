@@ -4,11 +4,44 @@ import { revalidatePath } from "next/cache";
 import type { NotificationChannel } from "@prisma/client";
 import { db } from "@/lib/db";
 import { str } from "@/lib/utils";
-import type { ActionState } from "@/lib/validators";
+import { phoneSchema, type ActionState } from "@/lib/validators";
 import { requireStaff } from "@/server/auth/session";
 import { audit } from "@/server/audit";
 import { sendNotification } from "@/server/notify";
+import { TEMPLATE_KEYS, type TemplateKey } from "@/server/notify/templates";
 import { fail, ok } from "./common";
+
+/** Made-up details for a test message, so each approved template can be checked end to end. */
+const SAMPLE = {
+  otp: "123456",
+  name: "Test",
+  code: "NDC-TEST",
+  when: "Mon 5 Jan, 10:30 AM",
+  doctor: "Dr. Narayani",
+  amount: "Rs.500",
+  invoice: "INV-TEST",
+  receipt: "RCPT-TEST",
+  link: "narayanidental.in",
+  message: "This is a test message from Narayani Dental Clinic.",
+};
+
+/** Settings → Integrations: send one message to a number to check the SMS or WhatsApp setup. */
+export async function sendTestSmsAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await requireStaff("settings");
+  const phone = phoneSchema.safeParse(str(form, "phone"));
+  const template = str(form, "template") as TemplateKey;
+  const fields: Record<string, string> = {};
+  if (!phone.success) fields.phone = "Enter a 10-digit Indian mobile number";
+  if (!TEMPLATE_KEYS.includes(template)) fields.template = "Choose a message";
+  if (!phone.success || fields.template) return fail("Check the highlighted fields.", fields);
+
+  const channel: NotificationChannel = str(form, "channel") === "WHATSAPP" ? "WHATSAPP" : "SMS";
+  const res = await sendNotification({ to: phone.data, template, vars: SAMPLE, channel });
+  await audit({ user, action: "notification.test", entity: "Notification", entityId: template, details: { template, channel, status: res.status } });
+  revalidatePath("/admin/notifications");
+  if (res.status === "FAILED") return fail(`Not sent. ${res.error ?? "The SMS provider rejected it."}`);
+  return ok(res.status === "LOGGED" ? "Written to the server log only. SMS sending is off (development mode)." : "Sent. Check the phone.");
+}
 
 export async function sendMessageAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireStaff("notifications");

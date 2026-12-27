@@ -12,5 +12,5 @@ export const POST = handler(async (req) => {
   if (!phone.success) throw new ApiError("VALIDATION", phone.error.issues[0].message, { phone: phone.error.issues[0].message });
   const res = await requestOtp(phone.data);
   if (!res.ok) throw new ApiError("VALIDATION", res.error, { phone: res.error });
-  return json({ ok: true, phone: phone.data, ...(res.devCode ? { devCode: res.devCode } : {}) });
+  return json({ ok: true, phone: phone.data, channel: res.channel, ...(res.devCode ? { devCode: res.devCode } : {}) });
 });
