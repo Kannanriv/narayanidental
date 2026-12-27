@@ -1,6 +1,6 @@
 import type { NotificationChannel } from "@prisma/client";
 import { db } from "@/lib/db";
-import { renderTemplate, type TemplateKey } from "./templates";
+import { renderTemplate, templateValues, type TemplateKey } from "./templates";
 
 export type { TemplateKey } from "./templates";
 
@@ -28,9 +28,17 @@ const msg91Provider: NotificationProvider = {
   async send({ channel, to, template, body, vars }) {
     const authkey = process.env.MSG91_AUTH_KEY;
     if (!authkey) throw new Error("MSG91_AUTH_KEY not configured");
-    const flowId = process.env[`MSG91_TEMPLATE_${template === "OTP" ? "OTP" : templateGroup(template)}`];
+    const flowId = msg91TemplateId(template);
 
     if (channel === "WHATSAPP") {
+      if (!process.env.MSG91_WHATSAPP_NUMBER) throw new Error("MSG91_WHATSAPP_NUMBER not configured");
+      // Login codes use Meta's "Authentication" template: the code goes in the body and in the copy-code button.
+      const otp = template === "OTP";
+      const code = String(vars.otp ?? "");
+      const components = otp
+        ? { body_1: { type: "text", value: code }, button_1: { subtype: "url", type: "text", value: code } }
+        : { body_1: { type: "text", value: body } };
+      const name = (otp && process.env.MSG91_WHATSAPP_TEMPLATE_OTP?.trim()) || template.toLowerCase();
       const res = await fetch("https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/", {
         method: "POST",
         headers: { authkey, "content-type": "application/json" },
@@ -41,9 +49,9 @@ const msg91Provider: NotificationProvider = {
             messaging_product: "whatsapp",
             type: "template",
             template: {
-              name: template.toLowerCase(),
+              name,
               language: { code: "en", policy: "deterministic" },
-              to_and_components: [{ to: [`91${to}`], components: { body_1: { type: "text", value: body } } }],
+              to_and_components: [{ to: [`91${to}`], components }],
             },
           },
         }),
@@ -52,29 +60,30 @@ const msg91Provider: NotificationProvider = {
       return;
     }
 
-    if (!flowId) throw new Error(`MSG91 template id for ${template} not configured`);
+    if (!flowId) throw new Error(`MSG91 template id not configured: set MSG91_TEMPLATE_${template}`);
     const res = await fetch("https://control.msg91.com/api/v5/flow", {
       method: "POST",
       headers: { authkey, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
         template_id: flowId,
         short_url: "0",
-        recipients: [{ mobiles: `91${to}`, message: body, ...stringify(vars) }],
+        // Named variables must match the ##name## markers in the MSG91 template (see docs/sms-setup.md).
+        recipients: [{ mobiles: `91${to}`, ...templateValues(template, vars) }],
       }),
     });
     if (!res.ok) throw new Error(`MSG91 SMS ${res.status}: ${await res.text()}`);
   },
 };
 
-function templateGroup(t: TemplateKey) {
-  if (t.startsWith("APPOINTMENT")) return "APPOINTMENT";
-  if (t === "REMINDER") return "REMINDER";
-  if (t.startsWith("PAYMENT")) return "PAYMENT";
-  return "GENERAL";
-}
-
-function stringify(vars: NotifyInput["vars"]) {
-  return Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v ?? "")]));
+/**
+ * Each message has its own approved DLT template, so its own MSG91 id: MSG91_TEMPLATE_<KEY>.
+ * The older shared ids (MSG91_TEMPLATE_APPOINTMENT / _PAYMENT) still work as a fallback.
+ */
+export function msg91TemplateId(t: TemplateKey): string | undefined {
+  const own = process.env[`MSG91_TEMPLATE_${t}`]?.trim();
+  if (own) return own;
+  const group = t.startsWith("APPOINTMENT") ? "APPOINTMENT" : t.startsWith("PAYMENT") ? "PAYMENT" : null;
+  return (group && process.env[`MSG91_TEMPLATE_${group}`]?.trim()) || undefined;
 }
 
 function provider(): NotificationProvider {

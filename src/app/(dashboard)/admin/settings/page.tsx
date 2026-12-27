@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CheckCircle2, CircleDashed, TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { Input, Textarea } from "@/components/ui/form";
+import { Input, Select, Textarea } from "@/components/ui/form";
 import { ActionForm, FormActions, FormField, FormSubmit } from "@/components/dashboard/business/action-form";
 import { HoursEditor } from "@/components/dashboard/business/hours-editor";
 import { MediaField } from "@/components/dashboard/business/inputs";
@@ -12,6 +12,22 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/time";
 import { requireStaff } from "@/server/auth/session";
 import { saveSettingsAction } from "@/server/admin/settings-actions";
+import { sendTestSmsAction } from "@/server/admin/notification-actions";
+import { otpChannel } from "@/server/auth/otp";
+import type { TemplateKey } from "@/server/notify/templates";
+
+const TEST_MESSAGES: [TemplateKey, string][] = [
+  ["OTP", "Login code"],
+  ["APPOINTMENT_REQUESTED", "Booking received"],
+  ["APPOINTMENT_CONFIRMED", "Booking confirmed"],
+  ["APPOINTMENT_RESCHEDULED", "Booking moved"],
+  ["APPOINTMENT_CANCELLED", "Booking cancelled"],
+  ["REMINDER", "Visit reminder"],
+  ["PAYMENT_RECEIVED", "Payment received"],
+  ["PAYMENT_DUE", "Payment due"],
+  ["REVIEW_REQUEST", "Review request"],
+  ["RECALL", "Check-up recall"],
+];
 import { cashfreeMode, isCashfreeMock } from "@/server/payments/cashfree";
 import type { OpeningHours } from "@/server/settings";
 
@@ -70,6 +86,7 @@ export default async function SettingsPage() {
   const cfMode = cashfreeMode();
   const msg91 = process.env.NOTIFY_PROVIDER === "msg91";
   const siteUrlSet = env("NEXT_PUBLIC_SITE_URL");
+  const otpByWhatsApp = otpChannel() === "WHATSAPP";
 
   return (
     <>
@@ -263,6 +280,34 @@ export default async function SettingsPage() {
                 detail={siteUrlSet ? "Links in messages point to the public website." : "NEXT_PUBLIC_SITE_URL is not set, so payment links in messages point to localhost."}
               />
             </ul>
+
+            <div className="mt-4 border-t border-line pt-5">
+              <h3 className="text-sm font-semibold">Send a test message</h3>
+              <p className="mt-0.5 text-sm text-muted">
+                Login codes go by {otpByWhatsApp ? "WhatsApp" : "SMS"}. Sends sample details, not patient data.
+              </p>
+              <ActionForm action={sendTestSmsAction} className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_9rem_auto] sm:items-end">
+                <FormField name="phone" label="Mobile number" required>
+                  <Input inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" />
+                </FormField>
+                <FormField name="template" label="Message">
+                  <Select defaultValue="OTP">
+                    {TEST_MESSAGES.map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField name="channel" label="Send by">
+                  <Select defaultValue={otpByWhatsApp ? "WHATSAPP" : "SMS"}>
+                    <option value="SMS">SMS</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                  </Select>
+                </FormField>
+                <FormSubmit pendingLabel="Sending…">Send test</FormSubmit>
+              </ActionForm>
+            </div>
           </Section>
         </div>
       </div>

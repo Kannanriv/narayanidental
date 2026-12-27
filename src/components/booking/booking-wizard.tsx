@@ -75,6 +75,7 @@ export function BookingWizard({
   const [patientId, setPatientId] = useState<string | null>(patients.length === 1 ? patients[0].id : null);
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [otpVia, setOtpVia] = useState<"SMS" | "WHATSAPP">("SMS");
   const [code, setCode] = useState("");
   const [resendIn, setResendIn] = useState(0);
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
@@ -175,6 +176,7 @@ export function BookingWizard({
       }
       setOtpSentTo(res.phone);
       setDevCode(res.devCode ?? null);
+      setOtpVia(res.channel);
       setCode("");
       setResendIn(30);
     });
@@ -637,7 +639,7 @@ export function BookingWizard({
                       </p>
                     )}
                     <p className="text-ink-soft" role="status">
-                      We sent a code to <strong className="text-ink tabular">+91 {otpSentTo}</strong>.
+                      We sent a code{otpVia === "WHATSAPP" ? " on WhatsApp" : ""} to <strong className="text-ink tabular">+91 {otpSentTo}</strong>.
                     </p>
                     <Field label="6-digit code" htmlFor={`${ids}-code`} error={errors.code} className="mt-4 max-w-xs">
                       <Input

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { addDays, istDateStr, isValidDateStr, minutesToLabel } from "@/lib/time";
 import { otpSchema, phoneSchema } from "@/lib/validators";
-import { requestOtp, verifyOtp } from "@/server/auth/otp";
+import { requestOtp, verifyOtp, type OtpChannel } from "@/server/auth/otp";
 import { createPatientSession, getPatientAccount, requirePatient } from "@/server/auth/session";
 import { createInvoice } from "@/server/billing/service";
 import { findOrCreateAccount, findOrCreateSelfPatient } from "@/server/patients/service";
@@ -39,7 +39,7 @@ export type BookResult =
   | { ok: true; booking: BookingConfirmation }
   | { ok: false; error: string; field?: string; slotTaken?: boolean; needsCode?: boolean };
 
-export type OtpResult = { ok: true; phone: string; devCode?: string } | { ok: false; error: string };
+export type OtpResult = { ok: true; phone: string; channel: OtpChannel; devCode?: string } | { ok: false; error: string };
 
 const BOOKING_WINDOW_DAYS = 14;
 const idSchema = z.string().trim().min(1).max(40);
@@ -87,7 +87,7 @@ export async function sendBookingOtpAction(phone: string): Promise<OtpResult> {
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const res = await requestOtp(parsed.data);
   if (!res.ok) return { ok: false, error: res.error };
-  return { ok: true, phone: parsed.data, devCode: res.devCode };
+  return { ok: true, phone: parsed.data, channel: res.channel, devCode: res.devCode };
 }
 
 const slotInput = z.object({

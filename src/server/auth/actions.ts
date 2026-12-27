@@ -5,19 +5,20 @@ import { db } from "@/lib/db";
 import { phoneSchema, otpSchema } from "@/lib/validators";
 import { audit } from "@/server/audit";
 import { findOrCreateAccount } from "@/server/patients/service";
-import { requestOtp, verifyOtp } from "./otp";
+import { requestOtp, verifyOtp, type OtpChannel } from "./otp";
 import { safeNext } from "./redirect";
 import { createPatientSession, createStaffSession, destroySession } from "./session";
 import { checkStaffCredentials } from "./staff-login";
 
-export type OtpState = { step: "phone" | "code"; phone?: string; error?: string; devCode?: string; message?: string };
+export type OtpState = { step: "phone" | "code"; phone?: string; channel?: OtpChannel; error?: string; devCode?: string; message?: string };
 
 export async function sendOtpAction(_prev: OtpState, form: FormData): Promise<OtpState> {
   const parsed = phoneSchema.safeParse(form.get("phone") ?? "");
   if (!parsed.success) return { step: "phone", error: parsed.error.issues[0].message };
   const res = await requestOtp(parsed.data);
   if (!res.ok) return { step: "phone", phone: parsed.data, error: res.error };
-  return { step: "code", phone: parsed.data, devCode: res.devCode, message: `We sent a 6-digit code to +91 ${parsed.data}` };
+  const via = res.channel === "WHATSAPP" ? " on WhatsApp" : "";
+  return { step: "code", phone: parsed.data, channel: res.channel, devCode: res.devCode, message: `We sent a 6-digit code${via} to +91 ${parsed.data}` };
 }
 
 export async function verifyOtpAction(prev: OtpState, form: FormData): Promise<OtpState> {
