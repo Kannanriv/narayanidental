@@ -121,7 +121,7 @@ function CodeStep({ state, action, pending, next }: { state: State; action: (f: 
         <div className="flex items-start gap-3 rounded-2xl border border-dashed border-marigold bg-marigold/10 px-4 py-3 text-sm text-ink">
           <KeyRound className="mt-0.5 size-4 shrink-0 text-marigold-600" aria-hidden />
           <p>
-            <span className="font-semibold">Development mode.</span> SMS isn&apos;t sent locally, so your code is{" "}
+            <span className="font-semibold">Demo mode.</span> Messages aren&apos;t switched on yet, so your code is{" "}
             <span className="tabular font-semibold tracking-widest">{state.devCode}</span>.
           </p>
         </div>

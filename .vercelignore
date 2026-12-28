@@ -1,0 +1,9 @@
+# Never upload local secrets, local files or build output to Vercel
+.env
+.env.*
+!.env.example
+node_modules
+.next
+uploads
+.superpowers
+*.log
