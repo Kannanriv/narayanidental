@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { uploadLargeFiles } from "@/components/upload/direct-upload";
 import { Loader2 } from "lucide-react";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import type { ActionState } from "@/lib/validators";
@@ -10,15 +11,23 @@ import type { ActionState } from "@/lib/validators";
  * (React 19 resets uncontrolled fields after `<form action>` submissions).
  */
 export function useFormAction(fn: (prev: ActionState, form: FormData) => Promise<ActionState>) {
-  const [state, dispatch, pending] = useActionState(fn, null);
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const [actionState, dispatch, actionPending] = useActionState(fn, null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const state: ActionState = uploadError ? { ok: false, error: uploadError } : actionState;
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     if (submitter?.name) fd.set(submitter.name, submitter.value);
+    setUploadError(null);
+    setUploading(true);
+    const err = await uploadLargeFiles(fd);
+    setUploading(false);
+    if (err) return setUploadError(err);
     startTransition(() => dispatch(fd));
   };
-  return { state, onSubmit, pending, fields: state?.fields ?? {} };
+  return { state, onSubmit, pending: actionPending || uploading, fields: state?.fields ?? {} };
 }
 
 export function PendingButton({

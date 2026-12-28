@@ -9,7 +9,7 @@ import { isValidDateStr, istToUtc } from "@/lib/time";
 import type { ActionState } from "@/lib/validators";
 import { requireStaff } from "@/server/auth/session";
 import { audit } from "@/server/audit";
-import { fileUrl, saveUpload } from "@/server/storage";
+import { fileUrl, storedFromForm } from "@/server/storage";
 import { ICON_NAMES } from "@/components/ui/icon";
 import { errorMessage, fail, invalid, isUniqueError, mediaFromForm, moveInList, ok, revalidateSite } from "./common";
 import { parseYouTubeId, youTubeThumb } from "./youtube";
@@ -122,15 +122,18 @@ export async function saveVideoAction(_prev: ActionState, form: FormData): Promi
   const youtubeId = yt ? parseYouTubeId(yt) : null;
   if (yt && !youtubeId) fields.youtube = "That doesn't look like a YouTube link. Paste the link from Share.";
   const file = form.get("videoFile");
-  const hasFile = file instanceof File && file.size > 0;
+  const hasFile = (file instanceof File && file.size > 0) || !!str(form, "videoFileBlob");
   const keepFile = str(form, "existingFileUrl");
   if (!youtubeId && !hasFile && !keepFile && !fields.youtube) fields.youtube = "Paste a YouTube link or upload an MP4";
-  if (hasFile && (file as File).type !== "video/mp4") fields.videoFile = "Upload an MP4 video";
+  if (file instanceof File && file.size > 0 && file.type !== "video/mp4") fields.videoFile = "Upload an MP4 video";
   if (Object.keys(fields).length) return fail("Check the highlighted fields.", fields);
 
   try {
     let videoUrl: string | null = youtubeId ? null : keepFile || null;
-    if (!youtubeId && hasFile) videoUrl = fileUrl((await saveUpload(file as File, { public: true })).id);
+    if (!youtubeId && hasFile) {
+      const stored = await storedFromForm(form, "videoFile", { public: true, types: ["video/mp4"] });
+      if (stored) videoUrl = fileUrl(stored.id);
+    }
     const customThumb = await mediaFromForm(form, "thumbnailUrl", "thumbnailFile");
     const data = {
       title,
