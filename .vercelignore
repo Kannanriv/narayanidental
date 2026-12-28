@@ -1,9 +1,16 @@
-# Never upload local secrets, local files or build output to Vercel
+# Never upload local secrets, local files or build output to Vercel.
+# Leading "/" = only the folder at the project root.
 .env
 .env.*
 !.env.example
-node_modules
-.next
-uploads
-.superpowers
+/node_modules
+/.next
+/uploads
+/.superpowers
+/.local-db
+/.claude
+/.vercel
+/tests
+/docs
 *.log
+tsconfig.tsbuildinfo
