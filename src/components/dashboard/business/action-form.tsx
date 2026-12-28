@@ -8,6 +8,7 @@ import {
   useActionState,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -20,6 +21,7 @@ import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/u
 import { cn } from "@/lib/utils";
 import type { ActionState } from "@/lib/validators";
 import { useDialog } from "./dialog";
+import { uploadLargeFiles } from "@/components/upload/direct-upload";
 
 type FormAction = (prev: ActionState, form: FormData) => Promise<ActionState>;
 
@@ -54,7 +56,11 @@ export function ActionForm({
   id?: string;
   "aria-label"?: string;
 }) {
-  const [state, dispatch, pending] = useActionState(action, null);
+  const [actionState, dispatch, actionPending] = useActionState(action, null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const state: ActionState = useMemo(() => (uploadError ? { ok: false, error: uploadError } : actionState), [uploadError, actionState]);
+  const pending = actionPending || uploading;
   const ref = useRef<HTMLFormElement>(null);
   const dialog = useDialog();
   const [toast, setToast] = useState<string | null>(null);
@@ -83,10 +89,15 @@ export function ActionForm({
         aria-label={ariaLabel}
         noValidate={false}
         className={className}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
           const fd = new FormData(e.currentTarget, submitter ?? undefined);
+          setUploadError(null);
+          setUploading(true);
+          const err = await uploadLargeFiles(fd);
+          setUploading(false);
+          if (err) return setUploadError(err);
           startTransition(() => dispatch(fd));
         }}
       >

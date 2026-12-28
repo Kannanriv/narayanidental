@@ -57,7 +57,7 @@ function VideoForm({ video, services, defaultCategory }: { video?: Video; servic
         </FormField>
       </div>
       <YouTubeField defaultValue={v?.youtubeId} />
-      <FormField name="videoFile" label="Or upload an MP4" hint={v?.fileUrl ? "An MP4 is already uploaded. Choose a new file to replace it." : "Up to 10 MB. Used only when no YouTube link is given."}>
+      <FormField name="videoFile" label="Or upload an MP4" hint={v?.fileUrl ? "An MP4 is already uploaded. Choose a new file to replace it." : "Used only when no YouTube link is given."}>
         <input
           type="file"
           name="videoFile"

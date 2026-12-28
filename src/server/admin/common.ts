@@ -2,7 +2,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { fieldErrors, type ActionState } from "@/lib/validators";
-import { fileUrl, saveUpload } from "@/server/storage";
+import { fileUrl, storedFromForm } from "@/server/storage";
 
 /** Public pages read CMS/services/settings — refresh the whole site after those change. */
 export function revalidateSite(...adminPaths: string[]) {
@@ -33,11 +33,8 @@ export function isUniqueError(e: unknown) {
  * Returns the URL (or null when both are empty).
  */
 export async function mediaFromForm(form: FormData, urlKey: string, fileKey: string): Promise<string | null> {
-  const file = form.get(fileKey);
-  if (file instanceof File && file.size > 0) {
-    const stored = await saveUpload(file, { public: true });
-    return fileUrl(stored.id);
-  }
+  const stored = await storedFromForm(form, fileKey, { public: true });
+  if (stored) return fileUrl(stored.id);
   const url = String(form.get(urlKey) ?? "").trim();
   if (!url) return null;
   if (!/^(https:\/\/|\/api\/files\/)/.test(url)) throw new Error("Use an https:// link or upload a file");

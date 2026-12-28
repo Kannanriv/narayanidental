@@ -2,7 +2,8 @@ import "server-only";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { del, get, put } from "@vercel/blob";
+import { del, get, head, put } from "@vercel/blob";
+import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 
 /**
@@ -61,6 +62,57 @@ export async function deleteStored(fileId: string) {
   if (storageDriver() === "blob") await del(f.key).catch(() => {});
   else await unlink(path.join(ROOT, f.key)).catch(() => {});
   await db.storedFile.delete({ where: { id: fileId } });
+}
+
+/**
+ * Large files: the browser uploads them straight to Vercel Blob (skipping Vercel's 4.5 MB request limit),
+ * then the form sends `<field>Blob` = {"pathname","name"} instead of the file itself.
+ */
+export const DIRECT_PREFIX = "uploads/direct/";
+export const DIRECT_MAX_BYTES = 100 * 1024 * 1024;
+const DIRECT_PATH = /^uploads\/direct\/[A-Za-z0-9._-]+$/;
+const isDirectPath = (p: string) => DIRECT_PATH.test(p) && !p.includes("..");
+
+/** Token rules for a browser upload; only signed-in staff may upload, and only under uploads/direct/. */
+export function directUploadRules(pathname: string, role: Role | null) {
+  if (!role) throw new Error("Please sign in as staff to upload files");
+  if (!isDirectPath(pathname)) throw new Error("Invalid upload path");
+  return { allowedContentTypes: ALLOWED_TYPES, maximumSizeInBytes: DIRECT_MAX_BYTES, addRandomSuffix: true };
+}
+
+/**
+ * The stored file for a form field: a file already uploaded to Blob by the browser (`<field>Blob`),
+ * else a normal file input, else null when nothing was chosen.
+ */
+export async function storedFromForm(form: FormData, field: string, opts: { public?: boolean; types?: string[] } = {}) {
+  const types = opts.types ?? ALLOWED_TYPES;
+  const ref = String(form.get(`${field}Blob`) ?? "").trim();
+  if (ref) {
+    let parsed: { pathname?: unknown; name?: unknown };
+    try {
+      parsed = JSON.parse(ref);
+    } catch {
+      throw new Error("Upload failed. Try again.");
+    }
+    const pathname = typeof parsed.pathname === "string" ? parsed.pathname : "";
+    if (storageDriver() !== "blob" || !isDirectPath(pathname)) throw new Error("Upload failed. Try again.");
+    const meta = await head(pathname);
+    const mimeType = (meta.contentType ?? "").split(";")[0].trim();
+    if (!ALLOWED_TYPES.includes(mimeType) || !types.includes(mimeType)) {
+      try {
+        await del(pathname);
+      } catch {}
+      throw new Error("Only images, PDF and MP4 files are allowed");
+    }
+    const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : pathname.slice(DIRECT_PREFIX.length);
+    return db.storedFile.create({
+      data: { key: meta.pathname, originalName: name.slice(0, 200), mimeType, size: meta.size, public: !!opts.public },
+    });
+  }
+  const file = form.get(field);
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!types.includes(file.type)) throw new Error("This file type isn't allowed here");
+  return saveUpload(file, opts);
 }
 
 /** URL that serves a stored file (access checked in /api/files/[id]). */

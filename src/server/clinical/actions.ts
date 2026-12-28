@@ -11,7 +11,7 @@ import { audit } from "@/server/audit";
 import { requireRole, requireStaff, type StaffUser } from "@/server/auth/session";
 import { nextPrescriptionCode } from "@/server/codes";
 import { createPatient, findOrCreateAccount, saveMedicalHistory } from "@/server/patients/service";
-import { saveUpload } from "@/server/storage";
+import { storedFromForm } from "@/server/storage";
 import {
   documentSchema,
   medicalHistorySchema,
@@ -444,14 +444,13 @@ export async function uploadDocumentAction(_prev: ActionState, form: FormData): 
     visitId: str(form, "visitId"),
   });
   if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error));
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) return fail("Choose a file to upload.", { file: "Choose a file" });
   let stored;
   try {
-    stored = await saveUpload(file, { public: false });
+    stored = await storedFromForm(form, "file", { public: false });
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Upload failed. Try again.", { file: "Upload failed" });
   }
+  if (!stored) return fail("Choose a file to upload.", { file: "Choose a file" });
   const d = parsed.data;
   const visitOk = d.visitId ? await db.visit.findFirst({ where: { id: d.visitId, patientId, deletedAt: null }, select: { id: true } }) : null;
   const doc = await db.document.create({

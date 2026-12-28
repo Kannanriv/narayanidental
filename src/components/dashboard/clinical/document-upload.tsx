@@ -16,7 +16,7 @@ export function DocumentUpload({ patientId, visits }: { patientId: string; visit
   return (
     <form ref={ref} onSubmit={onSubmit} className="grid gap-4 px-5 py-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <input type="hidden" name="patientId" value={patientId} />
-      <Field label="File" htmlFor="doc-file" required error={fields.file} hint="Images or PDF, up to 10 MB.">
+      <Field label="File" htmlFor="doc-file" required error={fields.file} hint="Images or PDF.">
         <Input
           id="doc-file"
           name="file"
