@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { loadWizardData } from "@/components/booking/load";
+import { PortalRedirect } from "@/components/booking/portal-redirect";
 import { getPatientAccount } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -18,13 +18,13 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const doctorId = one(sp.doctor);
 
   // Signed-in patients with a completed registration book from the portal (family members, no OTP).
+  // Done in the browser on open only: the code check signs a guest in mid-booking, and a server redirect
+  // on that refresh would replace the confirmation with the portal page.
   const account = await getPatientAccount();
-  if (account?.patients.some((p) => p.registrationComplete && !p.deletedAt)) {
-    const q = new URLSearchParams();
-    if (serviceId) q.set("service", serviceId);
-    if (doctorId) q.set("doctor", doctorId);
-    redirect(`/portal/book${q.size ? `?${q}` : ""}`);
-  }
+  const registered = !!account?.patients.some((p) => p.registrationComplete && !p.deletedAt);
+  const q = new URLSearchParams();
+  if (serviceId) q.set("service", serviceId);
+  if (doctorId) q.set("doctor", doctorId);
 
   const data = await loadWizardData();
 
@@ -35,7 +35,9 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
           <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Book a visit</h1>
           <p className="mt-2 text-ink-soft">Takes about a minute. No account needed.</p>
         </header>
-        <BookingWizard mode="guest" {...data} initialServiceId={serviceId} initialDoctorId={doctorId} />
+        <PortalRedirect active={registered} to={`/portal/book${q.size ? `?${q}` : ""}`}>
+          <BookingWizard mode="guest" {...data} initialServiceId={serviceId} initialDoctorId={doctorId} />
+        </PortalRedirect>
       </div>
     </div>
   );
