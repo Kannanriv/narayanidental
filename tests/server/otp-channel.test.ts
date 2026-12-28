@@ -68,4 +68,17 @@ describe("showDevOtp", () => {
     process.env.WHATSAPP_PROVIDER = "meta";
     expect(showDevOtp()).toBe(false);
   });
+  it("on a live server, shows the code only when DEMO_SHOW_OTP is on and nothing really sends", () => {
+    const env = process.env as Record<string, string | undefined>;
+    env.NODE_ENV = "production";
+    delete process.env.OTP_CHANNEL;
+    delete process.env.NOTIFY_PROVIDER;
+    delete process.env.WHATSAPP_PROVIDER;
+    delete process.env.DEMO_SHOW_OTP;
+    expect(showDevOtp()).toBe(false);
+    process.env.DEMO_SHOW_OTP = "1";
+    expect(showDevOtp()).toBe(true);
+    process.env.NOTIFY_PROVIDER = "msg91";
+    expect(showDevOtp()).toBe(false);
+  });
 });

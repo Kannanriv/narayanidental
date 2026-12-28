@@ -19,8 +19,9 @@ export function otpMatches(phone: string, code: string, codeHash: string) {
 }
 
 /** In development, when the code only goes to the console (not a real SMS/WhatsApp), it is shown on screen to make testing easy. */
+/** Code shown on screen: in development, or on a demo server with DEMO_SHOW_OTP=1, and only while no real SMS/WhatsApp is set up. */
 export const showDevOtp = () =>
-  process.env.NODE_ENV !== "production" &&
+  (process.env.NODE_ENV !== "production" || process.env.DEMO_SHOW_OTP === "1") &&
   (otpChannel() === "WHATSAPP" ? whatsappProvider() === "console" : (process.env.NOTIFY_PROVIDER ?? "console") === "console");
 
 export type OtpChannel = "SMS" | "WHATSAPP";
